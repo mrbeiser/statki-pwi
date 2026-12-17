@@ -8,7 +8,7 @@ HEIGHT = 900
 LENGTH = 10
 
 # STAN POLA
-class STANPOLA(Enum):
+class STATE(Enum):
     EMPTY = 0
     SHIP = 1
     MISS = 2
@@ -29,4 +29,13 @@ SHOT_HIT = "Trafiony!"
 SHOT_KILL = "Zatopiony!"
 SHOT_MISS = "Pudło :("
 SHOT_WRONG = "To pole zostało już strzelone"
+
+# Klasa pola. Domyślny stan pola to pusty
+class Pole:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+        self.stan_pola = STATE.EMPTY
+    def zmiana_stanu(self, stan):
+        self.stan_pola = stan
 
