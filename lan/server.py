@@ -13,7 +13,7 @@ import socket
 import websockets
 from websockets.asyncio.server import ServerConnection
 
-from globalconfig import CONNECTION_SUCCESS, LOCAL_IP, PORT
+from globalconfig import CONNECTION_SUCCESS, LOCAL_IP, PORT, MessageType, STATE, SHOT_HIT, SHOT_KILL, SHOT_MISS, SHOT_WRONG
 
 
 class GameLAN:
@@ -29,9 +29,31 @@ class GameLAN:
         elif connection is self.player_2:
             self.player_2 = None
     async def handle_message(self, connection, role, message):
-        print(f"Received from {role}: {message}")
-        await connection.send("Message received!")
-
+        message_type = message["type"]
+        if message_type is MessageType.READY:
+            self.is_ready[role] = True
+            return
+        elif message_type is MessageType.SHOT:
+            state = STATE.HIT # aktualnie hardcoduję to, gdy powstanie logika gry po prostu trzeba będzie sprawdzić co się dzieje na planszy
+            response: str # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
+        if state is STATE.SHIP:
+            czy_zatopil = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
+            if czy_zatopil:
+                response = SHOT_KILL
+            else:
+                message = SHOT_HIT
+        elif state is STATE.MISS:
+            response = SHOT_MISS
+            self.current_turn = self.get_opponent(connection) # jeśli gracz nie trafi - jego tura się kończy, następuje ruch przeciwnika
+        elif state is STATE.HIT or state is STATE.EMPTY:
+            response = SHOT_WRONG 
+            
+        else:
+            print(f"[UWAGA!] Nieznany typ wiadomości od {role}: {message_type}")
+            return
+        
+        message = self.prep_message(MessageType.SHOT_RESULT, role, response)
+        await connection.send(message)
 def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
     ip = socket.gethostbyname(hostname)
