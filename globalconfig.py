@@ -26,6 +26,14 @@ class BOTDIFFICULTY(Enum):
 # KOMUNIKATY POLACZENIA LAN
 CONNECTION_SUCCESS = "Połączenie udane"
 CONNECTION_FAIL = "Połączenie nieudane"
+GAME_FULL = "Gra jest pełna!"
+
+class MessageType(str, Enum): # typy wiadomości w komunikacji serwer-klient
+    READY = "ready"
+    SHOT = "shot"
+    SHOT_RESULT = "shot_result"
+    GAME_OVER = "game_over"
+    ERROR = "error"
 
 # USTAWIENIA LAN
 PORT = 8000
