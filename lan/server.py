@@ -20,7 +20,11 @@ class GameLAN:
     def __init__(self):
         self.player_1: ServerConnection = None
         self.player_2: ServerConnection = None
-
+    def free_player_slot(self, connection):  # w razie utraty polaczenia - uwolnij slot
+        if connection is self.player_1:
+            self.player_1 = None
+        elif connection is self.player_2:
+            self.player_2 = None
 
 def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
@@ -28,11 +32,7 @@ def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w pr
     return ip
 
 
-def free_player_slot(connection):  # w razie utraty polaczenia - uwolnij slot
-    if connection is game.player_1:
-        game.player_1 = None
-    elif connection is game.player_2:
-        game.player_2 = None
+
 
 
 async def handle_message(connection, role, message):
@@ -67,7 +67,7 @@ async def handler(connection):
     finally:  # jeśli gracz się odłączy - uwolnij slot
         if role is not None:
             print(f"{role} disconnected")
-        free_player_slot(connection)
+        game.free_player_slot(connection)
 
 
 async def start_server():
