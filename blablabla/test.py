@@ -1,0 +1,169 @@
+
+import pygame
+from pygame.locals import (
+    K_ESCAPE,
+    KEYDOWN,
+    QUIT,
+    MOUSEBUTTONDOWN,
+    K_RETURN,
+)
+pygame.init()
+
+screen = pygame.display.set_mode([500, 500])
+width=600
+height=600
+space=30
+cell=36
+start=35
+fleet=[4,3,3,2,2,2,1,1,1,1]
+
+# budujemy clase dla poszczegolnych przyciskow na planszy, tworzymy plansze oraz mechanizm statkow
+class board_button:
+    def __init__(self, position):
+        self.x, self.y= position #pozycja x,y
+        self.marked=False #"stan" pola
+        self.rect=pygame.Rect(start+space+self.x*cell, start+space+self.y*cell ,cell, cell) #wiedza o kwadracie
+        self.saved_length=0 #dlugosc statku zachowywana w kazdym polu na potrzebe zmiany dlugosci statku przez gracza
+
+# jak kliknieto na pole to ma sie zmieniac kolor, ze pole jest zaznaczone
+    def change_marked(self,event):
+        if event.type == MOUSEBUTTONDOWN and event.button == 1:
+            if self.rect.collidepoint(event.pos[0],event.pos[1]):
+                self.marked=True
+                return True
+
+# jak pole najechane to ma sie tez zmieniac kolor
+    def mouse_pos(self):
+        return self.rect.collidepoint(pygame.mouse.get_pos())
+# funkcja odpowiadajaca za kolory
+    def draw(self):
+        if self.marked==True:
+            pygame.draw.rect(screen, (255,20,140), self.rect)
+        elif self.mouse_pos()==True:
+            pygame.draw.rect(screen, (255,100,130), self.rect)
+        else:
+            pygame.draw.rect(screen, (255,255,255), self.rect, 1)
+    def button_position(self):
+        button[x*10+y]# szufladka, potrzebna do zasad(nwm to pomysl klaudiusza akurat)
+
+    def ship_construction(self):
+        x = self.x
+        y = self.y
+        count1 = 1
+        previous_count=self.saved_length # wazne! pozwala nam badac dlugosc statkow w kazdym miejscu
+        while x + 1 <= 9 and buttons[(x + 1) * 10 + y].marked == True: # prawo
+            count1 += 1
+            x += 1
+            previous_count= max(previous_count,buttons[x * 10 + y].saved_length)
+            #wybiera maksymala wartosc aby nie zgubic starej dlugosci statku w przypadku dostawienia nowych pol
+        x = self.x
+        while x - 1 >= 0 and buttons[(x - 1) * 10 + y].marked == True: # lewo
+            count1 += 1
+            x -= 1
+            previous_count = max(previous_count, buttons[x * 10 + y].saved_length)
+        x = self.x
+        y = self.y
+        count2 = 1
+        while y + 1 <= 9 and buttons[x * 10 + (y + 1)].marked == True:  # w dół
+            count2 += 1
+            y += 1
+            previous_count = max(previous_count, buttons[x * 10 + y].saved_length)
+        y = self.y
+        while y - 1 >= 0 and buttons[x * 10 + (y - 1)].marked == True:  # w górę
+            count2 += 1
+            y -= 1
+            previous_count = max(previous_count, buttons[x * 10 + y].saved_length)
+        return count1, count2, previous_count
+
+    def build_ship(self):
+        maximum_lenght=4
+        if self.marked==True:
+            if self.x<9 and self.y <9 and buttons[(self.x+1)*10 +(self.y+1)].marked==True:
+                return False
+            if self.x>0 and self.y >0 and buttons[(self.x-1)*10 +(self.y-1)].marked==True:
+                return False
+            if self.x<9 and self.y >0 and buttons[(self.x+1)*10 +(self.y-1)].marked==True:
+                return False
+            if self.x>0 and self.y <9 and buttons[(self.x-1)*10 +(self.y+1)].marked==True:
+                return False
+        count1, count2, previous_count = self.ship_construction()
+        if count1>maximum_lenght or count2>maximum_lenght:
+            return False
+        return True
+
+# WARUNEK ZE JESLI COFAMY STATEK TO WRACA ON DO FLOTY, ZAMIANA STATKU NP Z 2 NA I ALBO Z 1 NA 2
+    def ship_confirm(self):
+        count1, count2, previous_count= self.ship_construction()
+        count=max(count1,count2)
+        #jesli sa takie same to nie zmieniamy nic
+        if count==previous_count:
+            return True
+        if count not in fleet:
+            return False
+        if previous_count !=0:
+            fleet.append(previous_count)
+        fleet.remove(count)
+        self.saved_length+=count
+        return True
+
+
+
+
+
+
+
+
+font=pygame.font.SysFont("Arial", 15)
+text=""
+def napis():
+    tex=font.render(text,True,(0,0,0))
+    screen.blit(tex,(20,465))
+
+
+buttons=[]# pol mamy 10x10, kazde pole ma swoj przycisk
+for i in range(10):
+    for j in range(10):
+        buttons.append(board_button([i,j]))
+
+def board():
+    for button in buttons:
+        button.draw()
+
+last_button=None
+running=True
+while running:
+
+    for event in pygame.event.get():
+        if event.type == QUIT:
+            running=False
+        if event.type == KEYDOWN:
+            if event.key == K_ESCAPE:
+                running=False
+
+            elif event.key==K_RETURN and last_button!=None:
+                if last_button.ship_confirm()==True:
+                    text=f"ships remaining: {fleet} "
+                else:
+                    text="you can't construct this ship"
+                last_button=None
+
+        elif event.type == MOUSEBUTTONDOWN:
+            if event.button == 1:  # lewy przycisk to dodaj pole statku
+                for button in buttons:
+                    if button.rect.collidepoint(event.pos) and button.marked == False:
+                        button.marked = True
+                        if button.build_ship() == False:
+                            button.marked = False
+                        else:
+                            last_button = button
+
+            elif event.button == 3:  # prawy przycisk to usuń pole
+                for button in buttons:
+                    if button.rect.collidepoint(event.pos)==True:
+                        button.marked = False
+
+    screen.fill((255, 192, 203))
+    board()
+    napis()
+    pygame.display.flip()
+
