@@ -9,18 +9,71 @@
 #
 import asyncio
 import socket
-
+import json
 import websockets
 from websockets.asyncio.server import ServerConnection
 
-from globalconfig import CONNECTION_SUCCESS, LOCAL_IP, PORT
+from globalconfig import CONNECTION_SUCCESS, LOCAL_IP, PORT, MessageType, STATE, SHOT_HIT, SHOT_KILL, SHOT_MISS, SHOT_WRONG, GAME_NOT_READY, GAME_SHOT_NOT_ALLOWED,GAME_FULL
 
 
 class GameLAN:
     def __init__(self):
         self.player_1: ServerConnection = None
         self.player_2: ServerConnection = None
+        self.current_turn: ServerConnection = None # kto aktualnie strzela
+        self.is_ready: dict = {"player_1": False, "player_2": False} # czy gracz skończył ustawiać statki
 
+    def free_player_slot(self, connection):  # w razie utraty polaczenia - uwolnij slot
+        if connection is self.player_1:
+            self.player_1 = None
+        elif connection is self.player_2:
+            self.player_2 = None
+    def get_opponent(self, connection):
+            if connection is self.player_1:
+                return self.player_2
+            else:
+                return self.player_1
+    async def handle_message(self, connection, role, message):
+        message = json.loads(message)
+        message_type = message["type"]
+        if message_type == MessageType.READY:
+            self.is_ready[role] = True
+            return
+        elif message_type == MessageType.SHOT:
+            
+            if not self.is_ready["player_1"] or not self.is_ready["player_2"]:
+                message = self.prep_message(MessageType.ERROR, role, GAME_NOT_READY)
+                await connection.send(message)
+                return
+            if self.current_turn is not connection: 
+                message = self.prep_message(MessageType.ERROR, role, GAME_SHOT_NOT_ALLOWED)
+                await connection.send(message)
+                return
+           
+            state = STATE.SHIP # aktualnie hardcoduję to, gdy powstanie logika gry po prostu trzeba będzie sprawdzić co się dzieje na planszy
+            response: str # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
+            if state is STATE.SHIP:
+                czy_zatopil = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
+                if czy_zatopil:
+                    response = SHOT_KILL
+                else:
+                    response = SHOT_HIT
+            elif state is STATE.MISS:
+                response = SHOT_MISS
+                self.current_turn = self.get_opponent(connection) # jeśli gracz nie trafi - jego tura się kończy, następuje ruch przeciwnika
+            elif state is STATE.HIT or state is STATE.EMPTY:
+                response = SHOT_WRONG 
+            
+        else:
+            print(f"[UWAGA!] Nieznany typ wiadomości od {role}: {message_type}")
+            return
+        
+        message = self.prep_message(MessageType.SHOT_RESULT, role, response)
+        await connection.send(message)
+    
+
+    def prep_message(self, payload_type: MessageType, role: str, response: str):
+        return json.dumps({"type": payload_type, "role": role, "response": response}, ensure_ascii=False)
 
 def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
@@ -28,16 +81,10 @@ def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w pr
     return ip
 
 
-def free_player_slot(connection):  # w razie utraty polaczenia - uwolnij slot
-    if connection is game.player_1:
-        game.player_1 = None
-    elif connection is game.player_2:
-        game.player_2 = None
 
 
-async def handle_message(connection, role, message):
-    print(f"Received from {role}: {message}")
-    await connection.send("Message received!")
+
+
 
 
 async def handler(connection):
@@ -49,17 +96,17 @@ async def handler(connection):
         elif game.player_2 is None:
             game.player_2 = connection
             role = "player_2"
+            game.current_turn = game.player_1 # skoro wszyscy się połączyli - ustawmy kto zaczyna
+            
         else:
-            await connection.send(
-                "Game is full!"
-            )  # jesli wszystkie sloty sa zajęte -> rzuć komunikat
+            await connection.send(GAME_FULL)  # jesli wszystkie sloty sa zajęte -> rzuć komunikat
             return
 
         print(f"{role} connected")
         await connection.send(CONNECTION_SUCCESS)
 
         async for message in connection:
-            await handle_message(
+            await game.handle_message(
                 connection, role, message
             )  # wyświetl wiadomość, wyślij odpowiedź (sukces)
     except websockets.ConnectionClosed:
@@ -67,7 +114,7 @@ async def handler(connection):
     finally:  # jeśli gracz się odłączy - uwolnij slot
         if role is not None:
             print(f"{role} disconnected")
-        free_player_slot(connection)
+        game.free_player_slot(connection)
 
 
 async def start_server():
