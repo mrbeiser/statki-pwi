@@ -14,13 +14,13 @@ import json
 import websockets
 from websockets.asyncio.client import ClientConnection
 
-from globalconfig import CONNECTION_SUCCESS, HOST_IP, PORT
+from globalconfig import CONNECTION_SUCCESS, HOST_IP, PORT, MessageType
 
 URI = f"ws://{HOST_IP}:{PORT}"
 
 
-async def take_input() -> dict:
-    message = input("Wpisz wiadomosc ")
+async def take_input() -> dict: # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
+    message = input("Wpisz wiadomosc ") # więc na ten moment będzie można wpisywać byle co, a kod zwraca trafiony
     return {"message": message}
 
 
@@ -41,10 +41,14 @@ async def connect_to_host():  # nawiąż połączenie z hostem
 async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przyszłości należy dodać ustawianie statków, strzały itp.
     connection: ClientConnection,
 ):
+    # trzeba będzie przemyśleć co chcemy zrobić z ustawieniem statków - pewnie trzeba będzie je przesyłać w raz
+    # z komunikatem ready, na ten moment po prostu przesyłam pustą wiadomość
+    message = ""
+    await send_message(MessageType.READY, message, connection)
     while True:
         try:
-            message = await take_input()
-            await send_message(message, connection)
+            message = await take_input() # ta linijka siedzi tu tylko na potrzeby testów
+            await send_message(MessageType.SHOT, message, connection)
             reply = await connection.recv()
             print(reply)
         except websockets.ConnectionClosed:
@@ -52,11 +56,11 @@ async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przy
             return
 
 
-async def send_message(message: dict, connection: ClientConnection):
+async def send_message(payload_type: MessageType, message: dict, connection: ClientConnection):
     await connection.send(
-        json.dumps(message)
+        json.dumps({"type": payload_type, "response": message})
     )  # konwertuje dict na json, dzięki czemu można przesłać wiadomość (connection obsługuje tylko string lub suche bajty)
-
+    
 
 try:
     asyncio.run(connect_to_host())
