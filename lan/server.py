@@ -13,7 +13,7 @@ import json
 import websockets
 from websockets.asyncio.server import ServerConnection
 
-from globalconfig import CONNECTION_SUCCESS, LOCAL_IP, PORT, MessageType, STATE, SHOT_HIT, SHOT_KILL, SHOT_MISS, SHOT_WRONG
+from globalconfig import CONNECTION_SUCCESS, LOCAL_IP, PORT, MessageType, STATE, SHOT_HIT, SHOT_KILL, SHOT_MISS, SHOT_WRONG, GAME_NOT_READY, GAME_SHOT_NOT_ALLOWED,GAME_FULL
 
 
 class GameLAN:
@@ -42,13 +42,11 @@ class GameLAN:
         elif message_type == MessageType.SHOT:
             
             if not self.is_ready["player_1"] or not self.is_ready["player_2"]:
-                            response = "Statki nie zostały ustawione!"
-                            message = self.prep_message(MessageType.ERROR, role, response)
-                            await connection.send(message)
-                            return
-            if self.current_turn is not connection:
-                response = "Trwa tura przeciwnika!"
-                message = self.prep_message(MessageType.ERROR, role, response)
+                message = self.prep_message(MessageType.ERROR, role, GAME_NOT_READY)
+                await connection.send(message)
+                return
+            if self.current_turn is not connection: 
+                message = self.prep_message(MessageType.ERROR, role, GAME_SHOT_NOT_ALLOWED)
                 await connection.send(message)
                 return
            
@@ -101,9 +99,7 @@ async def handler(connection):
             game.current_turn = game.player_1 # skoro wszyscy się połączyli - ustawmy kto zaczyna
             
         else:
-            await connection.send(
-                "Game is full!"
-            )  # jesli wszystkie sloty sa zajęte -> rzuć komunikat
+            await connection.send(GAME_FULL)  # jesli wszystkie sloty sa zajęte -> rzuć komunikat
             return
 
         print(f"{role} connected")
