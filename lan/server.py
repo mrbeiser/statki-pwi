@@ -41,7 +41,7 @@ class GameLAN:
             if czy_zatopil:
                 response = SHOT_KILL
             else:
-                message = SHOT_HIT
+                response = SHOT_HIT
         elif state is STATE.MISS:
             response = SHOT_MISS
             self.current_turn = self.get_opponent(connection) # jeśli gracz nie trafi - jego tura się kończy, następuje ruch przeciwnika
@@ -54,6 +54,8 @@ class GameLAN:
         
         message = self.prep_message(MessageType.SHOT_RESULT, role, response)
         await connection.send(message)
+
+
 def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
     ip = socket.gethostbyname(hostname)
