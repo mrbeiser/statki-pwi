@@ -9,7 +9,7 @@
 #
 import asyncio
 import socket
-
+import json
 import websockets
 from websockets.asyncio.server import ServerConnection
 
@@ -28,6 +28,11 @@ class GameLAN:
             self.player_1 = None
         elif connection is self.player_2:
             self.player_2 = None
+    def get_opponent(self, connection):
+            if connection is self.player_1:
+                return self.player_2
+            else:
+                return self.player_1
     async def handle_message(self, connection, role, message):
         message_type = message["type"]
         if message_type is MessageType.READY:
@@ -54,7 +59,10 @@ class GameLAN:
         
         message = self.prep_message(MessageType.SHOT_RESULT, role, response)
         await connection.send(message)
+    
 
+    def prep_message(self, payload_type: MessageType, role: str, response: str):
+        return json.dumps({"type": payload_type, "role": role, "response": response})
 
 def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
