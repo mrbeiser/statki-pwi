@@ -36,16 +36,16 @@ class GameLAN:
     async def handle_message(self, connection, role, message):
         message = json.loads(message)
         message_type = message["type"]
-        if message_type is MessageType.READY:
+        if message_type == MessageType.READY:
             self.is_ready[role] = True
             return
-        elif message_type is MessageType.SHOT:
+        elif message_type == MessageType.SHOT:
             if self.current_turn is not connection:
                 response = "Trwa tura przeciwnika!"
                 message = self.prep_message(MessageType.ERROR, role, response)
                 await connection.send(message)
                 return
-            state = STATE.HIT # aktualnie hardcoduję to, gdy powstanie logika gry po prostu trzeba będzie sprawdzić co się dzieje na planszy
+            state = STATE.SHIP # aktualnie hardcoduję to, gdy powstanie logika gry po prostu trzeba będzie sprawdzić co się dzieje na planszy
             response: str # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
             if state is STATE.SHIP:
                 czy_zatopil = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
