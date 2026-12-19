@@ -58,7 +58,7 @@ async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przy
 
 async def send_message(payload_type: MessageType, message: dict, connection: ClientConnection):
     await connection.send(
-        json.dumps({"type": payload_type, "response": message})
+        json.dumps({"type": payload_type, "response": message}, ensure_ascii=False,)
     )  # konwertuje dict na json, dzięki czemu można przesłać wiadomość (connection obsługuje tylko string lub suche bajty)
     
 

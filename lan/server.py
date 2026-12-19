@@ -75,7 +75,7 @@ class GameLAN:
     
 
     def prep_message(self, payload_type: MessageType, role: str, response: str):
-        return json.dumps({"type": payload_type, "role": role, "response": response})
+        return json.dumps({"type": payload_type, "role": role, "response": response}, ensure_ascii=False)
 
 def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
