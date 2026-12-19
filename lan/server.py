@@ -25,6 +25,9 @@ class GameLAN:
             self.player_1 = None
         elif connection is self.player_2:
             self.player_2 = None
+    async def handle_message(self, connection, role, message):
+        print(f"Received from {role}: {message}")
+        await connection.send("Message received!")
 
 def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
@@ -35,9 +38,7 @@ def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w pr
 
 
 
-async def handle_message(connection, role, message):
-    print(f"Received from {role}: {message}")
-    await connection.send("Message received!")
+
 
 
 async def handler(connection):
@@ -59,7 +60,7 @@ async def handler(connection):
         await connection.send(CONNECTION_SUCCESS)
 
         async for message in connection:
-            await handle_message(
+            await game.handle_message(
                 connection, role, message
             )  # wyświetl wiadomość, wyślij odpowiedź (sukces)
     except websockets.ConnectionClosed:
