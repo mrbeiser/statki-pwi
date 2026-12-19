@@ -28,7 +28,8 @@ CONNECTION_FAIL = "Połączenie nieudane"
 SHOT_HIT = "Trafiony!"
 SHOT_KILL = "Zatopiony!"
 SHOT_MISS = "Pudło :("
-SHOT_WRONG = "To pole zostało już strzelone"
+SHOT_WRONG = "W to pole już strzelano"
+
 
 # Klasa pola. Domyślny stan pola to pusty
 class Pole:
