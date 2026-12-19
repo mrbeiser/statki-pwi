@@ -1,4 +1,4 @@
-
+import globalconfig
 import pygame
 from pygame.locals import (
     K_ESCAPE,
@@ -8,10 +8,9 @@ from pygame.locals import (
     K_RETURN,
 )
 pygame.init()
-
 screen = pygame.display.set_mode([500, 500])
-width=600
-height=600
+width=globalconfig.WIDTH
+height=globalconfig.HEIGHT
 space=30
 cell=36
 start=35
@@ -102,15 +101,12 @@ class board_button:
             return False
         if previous_count !=0:
             fleet.append(previous_count)
+        if previous_count>count:
+            fleet.append(previous_count)
         fleet.remove(count)
         self.saved_length+=count
+        fleet.sort()
         return True
-
-
-
-
-
-
 
 
 font=pygame.font.SysFont("Arial", 15)
@@ -145,6 +141,7 @@ while running:
                     text=f"ships remaining: {fleet} "
                 else:
                     text="you can't construct this ship"
+                    #USUWANIE STATKU!!!!
                 last_button=None
 
         elif event.type == MOUSEBUTTONDOWN:
@@ -159,8 +156,15 @@ while running:
 
             elif event.button == 3:  # prawy przycisk to usuń pole
                 for button in buttons:
-                    if button.rect.collidepoint(event.pos)==True:
+                    if button.rect.collidepoint(event.pos)==True and button.marked==True:
                         button.marked = False
+                        previous_button = button.saved_length
+                        button.saved_length = 0
+                        if previous_button!=0:
+                            fleet.append(previous_button)
+                            fleet.sort()
+                            text = f"ships remaining: {fleet} "
+
 
     screen.fill((255, 192, 203))
     board()
