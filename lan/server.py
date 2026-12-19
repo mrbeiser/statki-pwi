@@ -20,6 +20,9 @@ class GameLAN:
     def __init__(self):
         self.player_1: ServerConnection = None
         self.player_2: ServerConnection = None
+        self.current_turn: ServerConnection = None # kto aktualnie strzela
+        self.is_ready: dict = {"player_1": False, "player_2": False} # czy gracz skończył ustawiać statki
+
     def free_player_slot(self, connection):  # w razie utraty polaczenia - uwolnij slot
         if connection is self.player_1:
             self.player_1 = None
