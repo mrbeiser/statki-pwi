@@ -40,6 +40,11 @@ class GameLAN:
             self.is_ready[role] = True
             return
         elif message_type is MessageType.SHOT:
+            if self.current_turn is not connection:
+                response = "Trwa tura przeciwnika!"
+                message = self.prep_message(MessageType.ERROR, role, response)
+                await connection.send(message)
+                return
             state = STATE.HIT # aktualnie hardcoduję to, gdy powstanie logika gry po prostu trzeba będzie sprawdzić co się dzieje na planszy
             response: str # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
             if state is STATE.SHIP:
@@ -86,6 +91,8 @@ async def handler(connection):
         elif game.player_2 is None:
             game.player_2 = connection
             role = "player_2"
+            game.current_turn = game.player_1 # skoro wszyscy się połączyli - ustawmy kto zaczyna
+            
         else:
             await connection.send(
                 "Game is full!"
