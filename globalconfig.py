@@ -18,8 +18,8 @@ class STATE(Enum):
 
 # POZIOM BOTA
 class BOTDIFFICULTY(Enum):
-    POCZATKUJACY = 0
-    SREDNIOZA = 1
+    BEGGINER = 0
+    MEDIUM = 1
     HIGH = 2
 
 
@@ -39,7 +39,7 @@ class MessageType(str, Enum): # typy wiadomości w komunikacji serwer-klient
 # USTAWIENIA LAN
 PORT = 8000
 LOCAL_IP = "0.0.0.0"
-HOST_IP = "67.67.67.67"  # by się połączyć, należy podać ip servera
+HOST_IP = "192.168.100.134"  # by się połączyć, należy podać ip servera
 # KOMUNIKATY NA INTERFEJS
 SHOT_HIT = "Trafiony!"
 SHOT_KILL = "Zatopiony!"
@@ -49,11 +49,11 @@ SHOT_WRONG = "W to pole już strzelano"
 
 
 # Klasa pola. Domyślny stan pola to pusty
-class Pole:
+class Field:
     def __init__(self, x, y):
         self.x = x
         self.y = y
         self.stan_pola = STATE.EMPTY
 
-    def zmiana_stanu(self, stan):
+    def change_state(self, stan):
         self.stan_pola = stan
