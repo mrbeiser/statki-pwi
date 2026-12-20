@@ -19,8 +19,12 @@ from globalconfig import CONNECTION_SUCCESS, HOST_IP, PORT, MessageType
 URI = f"ws://{HOST_IP}:{PORT}"
 
 
-async def take_input() -> dict: # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
-    message = input("Wpisz wiadomosc ") # więc na ten moment będzie można wpisywać byle co, a kod zwraca trafiony
+async def take_input() -> (
+    dict
+):  # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
+    message = input(
+        "Wpisz wiadomosc "
+    )  # więc na ten moment będzie można wpisywać byle co, a kod zwraca trafiony
     return {"message": message}
 
 
@@ -47,7 +51,9 @@ async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przy
     await send_message(MessageType.READY, message, connection)
     while True:
         try:
-            message = await take_input() # ta linijka siedzi tu tylko na potrzeby testów
+            message = (
+                await take_input()
+            )  # ta linijka siedzi tu tylko na potrzeby testów
             await send_message(MessageType.SHOT, message, connection)
             reply = await connection.recv()
             print(reply)
@@ -56,11 +62,16 @@ async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przy
             return
 
 
-async def send_message(payload_type: MessageType, message: dict, connection: ClientConnection):
+async def send_message(
+    payload_type: MessageType, message: dict, connection: ClientConnection
+):
     await connection.send(
-        json.dumps({"type": payload_type, "response": message}, ensure_ascii=False,)
+        json.dumps(
+            {"type": payload_type, "response": message},
+            ensure_ascii=False,
+        )
     )  # konwertuje dict na json, dzięki czemu można przesłać wiadomość (connection obsługuje tylko string lub suche bajty)
-    
+
 
 try:
     asyncio.run(connect_to_host())
