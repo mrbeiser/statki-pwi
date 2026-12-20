@@ -1,6 +1,6 @@
 """testy plansz"""
 import unittest
-import config
+import globalconfig
 from uklad_plansz import pozycje_plansz, ktora_plansza
 from wybieranie_pol import wybierz_pole
 
@@ -8,11 +8,11 @@ from wybieranie_pol import wybierz_pole
 class TestUkladPlansz(unittest.TestCase):
     def test_dwie_plansze_sie_mieszcza(self):
         lewa_x, prawa_x, y = pozycje_plansz()
-        bok = config.rozmiar_planszy * config.rozmiar_pola
+        bok = globalconfig.LENGTH * globalconfig.CELL_SIZE
         self.assertGreaterEqual(lewa_x, 30)
         self.assertGreaterEqual(prawa_x - (lewa_x + bok), 40)
-        self.assertLessEqual(prawa_x + bok, config.szerokosc)
-        self.assertLessEqual(y + bok, config.wysokosc - 80)
+        self.assertLessEqual(prawa_x + bok, globalconfig.WIDTH)
+        self.assertLessEqual(y + bok, globalconfig.HEIGHT - 80)
 
     def test_lewa_to_plansza_gracza(self):
         lewa_x, prawa_x, y = pozycje_plansz()
@@ -21,12 +21,12 @@ class TestUkladPlansz(unittest.TestCase):
 
     def test_klikniecie_pomiedzy_planszami(self):
         lewa_x, prawa_x, y = pozycje_plansz()
-        bok = config.rozmiar_planszy * config.rozmiar_pola
+        bok = globalconfig.LENGTH * globalconfig.CELL_SIZE
         self.assertIsNone(ktora_plansza((lewa_x + bok + 2, y + 100)))
 
     def test_klikniecie_d5_na_planszy_przeciwnika(self):
         _, prawa_x, y = pozycje_plansz()
-        rozmiar = config.rozmiar_pola
+        rozmiar = globalconfig.CELL_SIZE
         pos = (prawa_x + 3*rozmiar + 5, y + 4*rozmiar + 5)
         self.assertEqual(wybierz_pole(pos, prawa_x, y), (4, 3))
         self.assertEqual(ktora_plansza(pos), "przeciwnik")

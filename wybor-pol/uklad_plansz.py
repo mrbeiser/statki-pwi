@@ -1,17 +1,16 @@
 """pozycje plansz"""
 
-from globalconfig import WIDTH, HEIGHT, LENGTH
-from wybieranie_pol import ROZMIAR_POLA
+from globalconfig import WIDTH, HEIGHT, LENGTH, CELL_SIZE
 
 
 def pozycje_plansz():
     """oblicza pozycje obu plansz"""
-    bok = LENGTH * ROZMIAR_POLA
+    bok = LENGTH * CELL_SIZE
     x_gracza = 32
     x_przeciwnika = WIDTH - bok - 8
     y = 148
 
-    if LENGTH <= 0 or ROZMIAR_POLA <= 0:
+    if LENGTH <= 0 or CELL_SIZE <= 0:
         raise ValueError("Rozmiary planszy i pola muszą być dodatnie")
     if x_przeciwnika - (x_gracza + bok) < 40:
         raise ValueError("Okno za wąskie na dwie plansze 10x10 z numeracją")

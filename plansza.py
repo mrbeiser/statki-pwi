@@ -1,9 +1,9 @@
 import pygame
-from globalconfig import LENGTH, Pole, STATE
+from globalconfig import LENGTH, Pole, STATE, CELL_SIZE
 
 
 class Plansza:
-    def __init__(self, x, y, rozmiar_pola=36, pokazuj_statki=True):
+    def __init__(self, x, y, rozmiar_pola=CELL_SIZE, pokazuj_statki=True):
         self.x = x
         self.y = y
         self.rozmiar_pola = rozmiar_pola

@@ -1,15 +1,15 @@
 """wybieranie pól na planszy"""
 
-import config
+import globalconfig
 
 
 def wybierz_pole(pozycja_myszy, x_planszy, y_planszy):
     """zwróć wiersz kolumna od 0 lub none gdy kliknięto poza planszą"""
     x, y = pozycja_myszy
-    rozmiar = config.rozmiar_pola
-    liczba_pol = config.rozmiar_planszy
+    rozmiar = globalconfig.CELL_SIZE
+    liczba_pol = globalconfig.LENGTH
     if rozmiar <= 0 or liczba_pol <= 0:
-        raise ValueError("Niepoprawny rozmiar pola lub planszy w config.py")
+        raise ValueError("Niepoprawny rozmiar pola lub planszy")
 
     x_wzgledne = x - x_planszy
     y_wzgledne = y - y_planszy
@@ -27,7 +27,7 @@ def nazwa_pola(pole):
     if pole is None:
         return "poza planszą"
     wiersz, kolumna = pole
-    if not (0 <= wiersz < config.rozmiar_planszy and
-            0 <= kolumna < config.rozmiar_planszy):
+    if not (0 <= wiersz < globalconfig.LENGTH and
+            0 <= kolumna < globalconfig.LENGTH):
         raise ValueError("Pole poza planszą")
     return f"{chr(ord('A') + kolumna)}{wiersz + 1}"
