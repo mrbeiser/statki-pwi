@@ -15,6 +15,7 @@ import websockets
 from websockets.asyncio.server import ServerConnection
 
 from globalconfig import (
+    BAD_MESSAGE,
     CONNECTION_SUCCESS,
     GAME_FULL,
     GAME_NOT_READY,
@@ -58,14 +59,20 @@ class GameLAN:
             message_type = message["type"]
         except json.JSONDecodeError:
             print(f"Nie udało się sparsować wiadomości od gracza {role}")
+            out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
+            await connection.send(out_message)
             return
         except KeyError:
             print(
                 f"Nie udało się odczytać typu wiadomości od gracza {role} - błędny format"
             )
+            out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
+            await connection.send(out_message)
             return
         except TypeError:
             print(f"Nieprawidłowy format wiadomości od {role}")
+            out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
+            await connection.send(out_message)
             return
         if message_type == MessageType.READY:
             self.is_ready[role] = True
