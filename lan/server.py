@@ -52,55 +52,60 @@ class GameLAN:
         else:
             return self.player_1
 
-    async def handle_message(self, connection, role, message):
+    async def handle_message(self, connection, role, inc_message):
         try:
-            message = json.loads(message)
+            message = json.loads(inc_message)
             message_type = message["type"]
-            if message_type == MessageType.READY:
-                self.is_ready[role] = True
-                return
-            elif message_type == MessageType.SHOT:
-                if not self.is_ready["player_1"] or not self.is_ready["player_2"]:
-                    message = self.prep_message(MessageType.ERROR, role, GAME_NOT_READY)
-                    await connection.send(message)
-                    return
-                if self.current_turn is not connection:
-                    message = self.prep_message(
-                        MessageType.ERROR, role, GAME_SHOT_NOT_ALLOWED
-                    )
-                    await connection.send(message)
-                    return
-
-                state = STATE.SHIP  # aktualnie hardcoduję to, gdy powstanie logika gry po prostu trzeba będzie sprawdzić co się dzieje na planszy
-                response: str  # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
-                if state is STATE.SHIP:
-                    czy_zatopil = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
-                    if czy_zatopil:
-                        response = SHOT_KILL
-                    else:
-                        response = SHOT_HIT
-                elif state is STATE.MISS:
-                    response = SHOT_MISS
-                    self.current_turn = self.get_opponent(
-                        connection
-                    )  # jeśli gracz nie trafi - jego tura się kończy, następuje ruch przeciwnika
-                elif state is STATE.HIT or state is STATE.EMPTY:
-                    response = SHOT_WRONG
-
-            else:
-                print(f"[UWAGA!] Nieznany typ wiadomości od {role}: {message_type}")
-                return
-
-            message = self.prep_message(MessageType.SHOT_RESULT, role, response)
-            await connection.send(message)
         except json.JSONDecodeError:
             print(f"Nie udało się sparsować wiadomości od gracza {role}")
+            return
         except KeyError:
             print(
                 f"Nie udało się odczytać typu wiadomości od gracza {role} - błędny format"
             )
+            return
         except TypeError:
             print(f"Nieprawidłowy format wiadomości od {role}")
+            return
+        if message_type == MessageType.READY:
+            self.is_ready[role] = True
+            return
+        elif message_type == MessageType.SHOT:
+            if not self.is_ready["player_1"] or not self.is_ready["player_2"]:
+                out_message = self.prep_message(MessageType.ERROR, role, GAME_NOT_READY)
+                await connection.send(out_message)
+                return
+            if self.current_turn is not connection:
+                out_message = self.prep_message(
+                    MessageType.ERROR, role, GAME_SHOT_NOT_ALLOWED
+                )
+                await connection.send(out_message)
+                return
+
+            state = STATE.SHIP  # aktualnie hardcoduję to, gdy powstanie logika gry po prostu trzeba będzie sprawdzić co się dzieje na planszy
+            response: (
+                str  # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
+            )
+            if state is STATE.SHIP:
+                czy_zatopil = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
+                if czy_zatopil:
+                    response = SHOT_KILL
+                else:
+                    response = SHOT_HIT
+            elif state is STATE.MISS:
+                response = SHOT_MISS
+                self.current_turn = self.get_opponent(
+                    connection
+                )  # jeśli gracz nie trafi - jego tura się kończy, następuje ruch przeciwnika
+            elif state is STATE.HIT or state is STATE.EMPTY:
+                response = SHOT_WRONG
+
+        else:
+            print(f"[UWAGA!] Nieznany typ wiadomości od {role}: {message_type}")
+            return
+
+        out_message = self.prep_message(MessageType.SHOT_RESULT, role, response)
+        await connection.send(out_message)
 
     def prep_message(self, payload_type: MessageType, role: str, response: str):
         return json.dumps(
