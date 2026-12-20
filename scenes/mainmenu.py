@@ -8,12 +8,15 @@ class MainMenu(Scene):
     def __init__(self, manager):
         super().__init__(manager)
         from scenes.settings import SettingsMenu
+        from scenes.lantest import LanTest
+        buttonpos = WIDTH / 6
+        padd = WIDTH/15
         self.buttons = [
-            Button((WIDTH / 6), (HEIGHT / 2 - HEIGHT/5/2), (WIDTH/5), (HEIGHT / 5), "blue", "Lan", lambda: manager.change(SettingsMenu(manager))),
-            Button((WIDTH / 6 + WIDTH / 6 + WIDTH / 15), (HEIGHT / 2 - HEIGHT / 5 / 2), (WIDTH / 5), (HEIGHT / 5), "blue", "Bot",
+            Button(buttonpos, (HEIGHT / 2 - HEIGHT/5/2), (WIDTH/5), (HEIGHT / 5), "blue", "Lan", lambda: manager.change(LanTest(manager))),
+            Button((2*buttonpos+padd), (HEIGHT / 2 - HEIGHT / 5 / 2), (WIDTH / 5), (HEIGHT / 5), "blue", "Bot",
                    lambda: manager.change(SettingsMenu(manager))),
-            Button((WIDTH / 6 + 2*(WIDTH / 6 + WIDTH / 15)), (HEIGHT / 2 - HEIGHT/5/2), WIDTH / 5, HEIGHT / 5, "red", "Wyjście", lambda: manager.quit()),
-            IconButton((WIDTH - WIDTH/10), 10, WIDTH/10,WIDTH/10, "black", 'assets/settings-gear.svg')
+            Button((3*buttonpos+2*padd), (HEIGHT / 2 - HEIGHT/5/2), WIDTH / 5, HEIGHT / 5, "red", "Wyjście", lambda: manager.quit()),
+            IconButton((WIDTH - WIDTH/10), 10, WIDTH/10,WIDTH/10, "black", 'assets/settings-gear.svg', on_click=lambda: manager.change(SettingsMenu(manager))),
         ]
     def handle_event(self, event):
         for b in self.buttons:

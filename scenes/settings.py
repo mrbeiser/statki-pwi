@@ -4,6 +4,7 @@ from globalconfig import *
 class SettingsMenu(Scene):
     def __init__(self, manager):
         super().__init__(manager)
+        # TODO: ustawienie dźwięku oczywiście kiedy będą efekty dźwiękowe
         self.buttons = []
 
     def handle_event(self, event):
