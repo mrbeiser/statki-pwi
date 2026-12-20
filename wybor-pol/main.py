@@ -1,218 +1,153 @@
-"""plansze i wybieranie pól myszką"""
 import pygame
-from pygame.locals import K_ESCAPE, K_r, KEYDOWN, MOUSEBUTTONDOWN, QUIT
-
 import config
-from czas_gry import (
-    czas_rozgrywki,
-    czy_mozna_zaznaczac,
-    formatuj_czas,
-    pozostale_sekundy,
-)
+from czas_gry import czas_rozgrywki, czy_mozna_zaznaczac, formatuj_czas, pozostale_sekundy
 from uklad_plansz import pozycje_plansz
-from wybieranie_pol import nazwa_pola, wybierz_pole
+from wybieranie_pol import wybierz_pole, nazwa_pola
 
-SZEROKOSC = config.szerokosc
-WYSOKOSC = config.wysokosc
-LICZBA_POL = config.rozmiar_planszy
-BOK_POLA = config.rozmiar_pola
-LIMIT_CZASU = 60
-LEWA_X, PRAWA_X, START_Y = pozycje_plansz()
+szerokosc = config.szerokosc
+wysokosc = config.wysokosc
+liczba_pol = config.rozmiar_planszy
+rozmiar_pola = config.rozmiar_pola
+lewa_x, prawa_x, start_y = pozycje_plansz()
+limit = 60
 
-# kolory plansz
-KOLOR_TLA = (255, 192, 203)
-KOLOR_POLA_GRACZA = (250, 244, 249)
-KOLOR_POLA_PRZECIWNIKA = (255, 238, 243)
-KOLOR_NAJECHANIA = (255, 100, 130)
-KOLOR_WYBRANEGO = (255, 20, 140)
-KOLOR_SIATKI = (167, 73, 110)
-KOLOR_TEKSTU = (83, 30, 59)
-KOLOR_KONIEC = (170, 15, 55)
+rozowy = (255, 192, 203)
+jasny = (255, 238, 243)
+kolor_gracza = (250, 244, 249)
+najechanie = (255, 100, 130)
+zaznaczenie = (255, 20, 140)
+siatka = (167, 73, 110)
+tekst = (83, 30, 59)
 
 
 class board_button:
-    """pole planszy"""
-
-    def __init__(self, button, start_x, klikalne):
-        self.x, self.y = button
+    def __init__(self, x, y, start_x, klikalne):
         self.marked = False
         self.klikalne = klikalne
         self.rect = pygame.Rect(
-            start_x + self.x * BOK_POLA,
-            START_Y + self.y * BOK_POLA,
-            BOK_POLA,
-            BOK_POLA,
+            start_x + x * rozmiar_pola,
+            start_y + y * rozmiar_pola,
+            rozmiar_pola,
+            rozmiar_pola,
         )
-
-    def change_marked(self, event):
-        """zaznacza pole po kliknięciu"""
-        if not self.klikalne or event.type != MOUSEBUTTONDOWN or event.button != 1:
-            return False
-        if self.marked or not self.rect.collidepoint(event.pos):
-            return False
-        self.marked = True
-        return True
-
-    def mouse_pos(self):
-        return self.klikalne and self.rect.collidepoint(pygame.mouse.get_pos())
 
     def draw(self, screen):
         if self.marked:
-            kolor = KOLOR_WYBRANEGO
-        elif self.mouse_pos():
-            kolor = KOLOR_NAJECHANIA
+            kolor = zaznaczenie
+        elif self.klikalne and self.rect.collidepoint(pygame.mouse.get_pos()):
+            kolor = najechanie
         elif self.klikalne:
-            kolor = KOLOR_POLA_PRZECIWNIKA
+            kolor = jasny
         else:
-            kolor = KOLOR_POLA_GRACZA
+            kolor = kolor_gracza
         pygame.draw.rect(screen, kolor, self.rect)
-        pygame.draw.rect(screen, KOLOR_SIATKI, self.rect, 1)
+        pygame.draw.rect(screen, siatka, self.rect, 1)
 
 
-def przygotuj_pola(start_x, klikalne):
+# pola obu plansz
+def stworz_pola(start_x, klikalne):
     return [
-        board_button((kolumna, wiersz), start_x, klikalne)
-        for wiersz in range(LICZBA_POL)
-        for kolumna in range(LICZBA_POL)
+        board_button(x, y, start_x, klikalne)
+        for y in range(liczba_pol)
+        for x in range(liczba_pol)
     ]
 
 
-pola_gracza = przygotuj_pola(LEWA_X, klikalne=False)
-pola_przeciwnika = przygotuj_pola(PRAWA_X, klikalne=True)
+pola_gracza = stworz_pola(lewa_x, False)
+pola_przeciwnika = stworz_pola(prawa_x, True)
 
 
-def wyswietl_wysrodkowany(screen, tekst, font, y, kolor=KOLOR_TEKSTU):
-    napis = font.render(tekst, True, kolor)
-    screen.blit(napis, ((SZEROKOSC - napis.get_width()) // 2, y))
+def napis(screen, font, tresc, x, y, srodek=False, prawo=False, kolor=tekst):
+    obraz = font.render(tresc, True, kolor)
+    if srodek:
+        x -= obraz.get_width() // 2
+    if prawo:
+        x -= obraz.get_width()
+    screen.blit(obraz, (x, y))
 
 
-def rysuj_plansze(screen, font, start_x, pola, podpis, font_podpis):
-    """rysuje siatkę i podpisy"""
-    bok_planszy = LICZBA_POL * BOK_POLA
-    naglowek = font_podpis.render(podpis, True, KOLOR_TEKSTU)
-    screen.blit(naglowek, (start_x + (bok_planszy - naglowek.get_width()) // 2, 79))
-
+def rysuj_plansze(screen, pola, x, nazwa, font, font_opis):
+    napis(screen, font_opis, nazwa, x + liczba_pol * rozmiar_pola // 2, 79, True)
     for pole in pola:
         pole.draw(screen)
 
-    for kolumna in range(LICZBA_POL):
-        litera = chr(ord("A") + kolumna)
-        napis = font.render(litera, True, KOLOR_TEKSTU)
-        x = start_x + kolumna * BOK_POLA + (BOK_POLA - napis.get_width()) // 2
-        screen.blit(napis, (x, START_Y - 29))
-
-    for wiersz in range(LICZBA_POL):
-        napis = font.render(str(wiersz + 1), True, KOLOR_TEKSTU)
-        x = start_x - napis.get_width() - 8
-        y = START_Y + wiersz * BOK_POLA + (BOK_POLA - napis.get_height()) // 2
-        screen.blit(napis, (x, y))
-
-
-def klikniecie_w_plansze(event):
-    """zwraca nowe pole z prawej planszy albo none"""
-    if event.type != MOUSEBUTTONDOWN or event.button != 1:
-        return None
-    pole = wybierz_pole(event.pos, PRAWA_X, START_Y)
-    if pole is None:
-        return None
-    wiersz, kolumna = pole
-    przycisk = pola_przeciwnika[wiersz * LICZBA_POL + kolumna]
-    return pole if przycisk.change_marked(event) else None
-
-
-def wyczysc_zaznaczenie():
-    """czyści zaznaczone pola"""
-    for pole in pola_przeciwnika:
-        pole.marked = False
+    for i in range(liczba_pol):
+        px = x + i * rozmiar_pola + rozmiar_pola // 2
+        py = start_y + i * rozmiar_pola + 8
+        napis(screen, font, chr(65 + i), px, start_y - 29, True)
+        napis(screen, font, str(i + 1), x - 24, py)
 
 
 def main():
     pygame.init()
-    screen = pygame.display.set_mode((SZEROKOSC, WYSOKOSC))
-    pygame.display.set_caption("Statki – plansza gracza i przeciwnika")
-
+    screen = pygame.display.set_mode((szerokosc, wysokosc))
+    pygame.display.set_caption('Statki')
     font = pygame.font.Font(None, 23)
     font_opis = pygame.font.Font(None, 26)
     font_zegar = pygame.font.Font(None, 27)
     font_tytul = pygame.font.Font(None, 36)
-    zegar_klatek = pygame.time.Clock()
+    zegar = pygame.time.Clock()
 
-    start_rozgrywki = pygame.time.get_ticks()
-    start_minuty = start_rozgrywki
+    start_gry = pygame.time.get_ticks()
+    start_minuty = start_gry
     ostatnie_pole = None
-    pokazano_koniec = False
     running = True
 
     while running:
         for event in pygame.event.get():
-            if event.type == QUIT:
+            if event.type == pygame.QUIT:
                 running = False
-            elif event.type == KEYDOWN:
-                if event.key == K_ESCAPE:
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
                     running = False
-                elif event.key == K_r:
-                    wyczysc_zaznaczenie()
+                elif event.key == pygame.K_r:
+                    for pole in pola_przeciwnika:
+                        pole.marked = False
                     ostatnie_pole = None
                     start_minuty = pygame.time.get_ticks()
-                    pokazano_koniec = False
-                    print("Reset wyboru.")
-            elif event.type == MOUSEBUTTONDOWN:
-                if not czy_mozna_zaznaczac(
-                    start_minuty, pygame.time.get_ticks(), LIMIT_CZASU
-                ):
-                    continue
-                pole = klikniecie_w_plansze(event)
-                if pole is not None:
-                    ostatnie_pole = pole
-                    wiersz, kolumna = pole
-                    print(f"Pole: {nazwa_pola(pole)} ({wiersz}, {kolumna})")
-                    # tutaj podłączyć strzał
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if czy_mozna_zaznaczac(start_minuty, pygame.time.get_ticks(), limit):
+                    pole = wybierz_pole(event.pos, prawa_x, start_y)
+                    if pole is not None:
+                        wiersz, kolumna = pole
+                        przycisk = pola_przeciwnika[wiersz * liczba_pol + kolumna]
+                        if not przycisk.marked:
+                            przycisk.marked = True
+                            ostatnie_pole = pole
+                            print('Pole:', nazwa_pola(pole))
+                            # tutaj podłączyć strzał
 
         teraz = pygame.time.get_ticks()
-        pozostalo = pozostale_sekundy(start_minuty, teraz, LIMIT_CZASU)
-        koniec_czasu = not czy_mozna_zaznaczac(start_minuty, teraz, LIMIT_CZASU)
-        if koniec_czasu and not pokazano_koniec:
-            print("Koniec czasu.")
-            pokazano_koniec = True
+        pozostalo = pozostale_sekundy(start_minuty, teraz, limit)
+        koniec = not czy_mozna_zaznaczac(start_minuty, teraz, limit)
+        caly_czas = formatuj_czas(czas_rozgrywki(start_gry, teraz))
 
-        screen.fill(KOLOR_TLA)
+        screen.fill(rozowy)
+        napis(screen, font_zegar, f'Czas gry: {caly_czas}', 12, 14)
+        napis(screen, font_tytul, 'STATKI', szerokosc // 2, 12, True)
+        napis(screen, font_zegar,
+              'KONIEC CZASU!' if koniec else f'Na wybór: {pozostalo:02d} s',
+              szerokosc - 12, 14, prawo=True,
+              kolor=(170, 15, 55) if koniec else tekst)
 
-        # zegary
-        czas_ogolny = formatuj_czas(czas_rozgrywki(start_rozgrywki, teraz))
-        opis_gry = font_zegar.render(f"Czas gry: {czas_ogolny}", True, KOLOR_TEKSTU)
-        screen.blit(opis_gry, (12, 14))
-
-        wyswietl_wysrodkowany(screen, "STATKI", font_tytul, 12)
-
-        napis_limitu = (
-            f"Na wybór: {pozostalo:02d} s" if not koniec_czasu else "KONIEC CZASU!"
-        )
-        kolor_limitu = KOLOR_TEKSTU if not koniec_czasu else KOLOR_KONIEC
-        limit_img = font_zegar.render(napis_limitu, True, kolor_limitu)
-        screen.blit(limit_img, (SZEROKOSC - limit_img.get_width() - 12, 14))
-
-        rysuj_plansze(screen, font, LEWA_X, pola_gracza, "TWOJA PLANSZA", font_opis)
-        rysuj_plansze(
-            screen, font, PRAWA_X, pola_przeciwnika, "PLANSZA PRZECIWNIKA", font_opis
-        )
+        rysuj_plansze(screen, pola_gracza, lewa_x, 'TWOJA PLANSZA', font, font_opis)
+        rysuj_plansze(screen, pola_przeciwnika, prawa_x, 'PLANSZA PRZECIWNIKA', font, font_opis)
 
         zaznaczone = sum(pole.marked for pole in pola_przeciwnika)
-        if koniec_czasu:
-            status = f"Koniec czasu. Zaznaczono: {zaznaczone}. R - od nowa"
+        if koniec:
+            status = f'Koniec czasu | zaznaczono: {zaznaczone}'
         elif ostatnie_pole is None:
-            status = "Wybierz pole na prawej planszy"
+            status = 'Wybierz pole na prawej planszy'
         else:
-            status = f"Pole: {nazwa_pola(ostatnie_pole)} | zaznaczono: {zaznaczone}"
-        wyswietl_wysrodkowany(screen, status, font_opis, 522)
-        wyswietl_wysrodkowany(
-            screen, "R - nowa minuta | Esc - wyjście", font_opis, 556
-        )
+            status = f'Pole: {nazwa_pola(ostatnie_pole)} | zaznaczono: {zaznaczone}'
+        napis(screen, font_opis, status, szerokosc // 2, 522, True)
+        napis(screen, font_opis, 'R - nowa minuta | Esc - wyjście', szerokosc // 2, 556, True)
 
         pygame.display.flip()
-        zegar_klatek.tick(60)
+        zegar.tick(60)
 
     pygame.quit()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
