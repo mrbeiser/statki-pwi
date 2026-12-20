@@ -7,6 +7,7 @@ from pygame.locals import (
     MOUSEBUTTONDOWN,
     K_RETURN,
 )
+#podstawowe dane, po czesci zaciagniete z globalconfiga
 pygame.init()
 screen = pygame.display.set_mode([500, 500])
 width=globalconfig.WIDTH
@@ -17,6 +18,7 @@ start=35
 fleet=[4,3,3,2,2,2,1,1,1,1]
 
 # budujemy clase dla poszczegolnych przyciskow na planszy, tworzymy plansze oraz mechanizm statkow
+#sama plansza jest pogladowa i zrobiona tylko pod indywidualne testy
 class board_button:
     def __init__(self, position):
         self.x, self.y= position #pozycja x,y
@@ -24,7 +26,7 @@ class board_button:
         self.rect=pygame.Rect(start+space+self.x*cell, start+space+self.y*cell ,cell, cell) #wiedza o kwadracie
         self.saved_length=0 #dlugosc statku zachowywana w kazdym polu na potrzebe zmiany dlugosci statku przez gracza
 
-# jak kliknieto na pole to ma sie zmieniac kolor, ze pole jest zaznaczone
+# jak kliknieto na pole to ma sie zmieniac kolor, ze pole jest zaznaczone(lewy przycisk myszy)
     def change_marked(self,event):
         if event.type == MOUSEBUTTONDOWN and event.button == 1:
             if self.rect.collidepoint(event.pos[0],event.pos[1]):
@@ -45,6 +47,7 @@ class board_button:
     def button_position(self):
         button[x*10+y]# szufladka, potrzebna do zasad(nwm to pomysl klaudiusza akurat)
 
+#funkcja majaca za zadanie zliczenie dlugosci statku, pomocna tez przy odejmowaniu dlugosci
     def ship_construction(self):
         x = self.x
         y = self.y
@@ -74,6 +77,8 @@ class board_button:
             previous_count = max(previous_count, buttons[x * 10 + y].saved_length)
         return count1, count2, previous_count
 
+#zasady budowania statkow(brak mozliwosci stawiania po ukosie)
+#dzieki temu ze odolujemy sie do kazdego "klocka" osobno skos dziala dla kazdego z nich a wiec tez nie ma problemow z przerwa 1 bloku miedzy statkami
     def build_ship(self):
         maximum_lenght=4
         if self.marked==True:
@@ -90,7 +95,7 @@ class board_button:
             return False
         return True
 
-# WARUNEK ZE JESLI COFAMY STATEK TO WRACA ON DO FLOTY, ZAMIANA STATKU NP Z 2 NA I ALBO Z 1 NA 2
+# WARUNEK ZE JESLI COFAMY STATEK TO WRACA ON DO FLOTY, ZAMIANA STATKU NP Z 2 NA 1 ALBO Z 1 NA 2
     def ship_confirm(self):
         count1, count2, previous_count= self.ship_construction()
         count=max(count1,count2)
@@ -107,6 +112,28 @@ class board_button:
         self.saved_length+=count
         fleet.sort()
         return True
+#system usuwania statku, niezgodnego/ wykorzystanego z floty
+
+    def ship_delate(self):
+        to_delate = [self]
+        x=self.x
+        while x+1<=9 and buttons[(x+1)*10 +(self.y)].marked==True:
+            x+=1
+            to_delate.append(buttons[(x) * 10 + (self.y)])
+        x=self.x
+        while x-1>=0 and buttons[(x-1) * 10 + (self.y)].marked == True:
+            x-=1
+            to_delate.append(buttons[(x) * 10 + (self.y)])
+        y = self.y
+        while y+1<=9 and buttons[(self.x) * 10 + (y+1)].marked == True:
+            y+=1
+            to_delate.append(buttons[(self.x) * 10 + (y)])
+        y=self.y
+        while y-1>=0 and buttons[(self.x) * 10 + (y-1)].marked == True:
+            y-=1
+            to_delate.append(buttons[(self.x) * 10 + (y)])
+
+        return to_delate
 
 
 font=pygame.font.SysFont("Arial", 15)
@@ -135,13 +162,16 @@ while running:
         if event.type == KEYDOWN:
             if event.key == K_ESCAPE:
                 running=False
-
+            # zatwierdzanie statkow za pomoca enteru
             elif event.key==K_RETURN and last_button!=None:
                 if last_button.ship_confirm()==True:
                     text=f"ships remaining: {fleet} "
                 else:
                     text="you can't construct this ship"
                     #USUWANIE STATKU!!!!
+                    for pole in last_button.ship_delate():
+                        pole.marked = False
+                        pole.saved_length = 0
                 last_button=None
 
         elif event.type == MOUSEBUTTONDOWN:

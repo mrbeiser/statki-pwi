@@ -1,0 +1,5 @@
+ZASADY USTAWIANIA STATKÓW:
+1. Lewy przycisk myszy- daje możliwość	zaznaczania pola(zgodnie z zasadami stawiania statków) w celu skonstruowania statku
+2. Prawy przycisk myszy- usuwa zaznaczenie pola w razie pomyłki lub zmiany koncepcji
+3. Statki niepoprawne lub nie znajdujące się we flocie(oryginalna ilość statków z gry) będą usuwane po zatwierdzeniu(czytaj punkt 4)
+4. Aby ostatecznie ustawić i zatwierdzić statek należy wcisnąć Enter. Oczywiście ten statek dalej można edytować w razie potrzeby ale po zmianach należy kliknąć Enter. Jeśli się nie zatwierdzi statku przez Enter to nie będzie można zgłosić gotowości do gry poprzez przycisk READY(to w fazie uzgodnień)
