@@ -1,20 +1,21 @@
 """pozycje plansz"""
 
-import config
+from globalconfig import WIDTH, HEIGHT, LENGTH
+from wybieranie_pol import ROZMIAR_POLA
 
 
 def pozycje_plansz():
     """oblicza pozycje obu plansz"""
-    bok = config.rozmiar_planszy * config.rozmiar_pola
+    bok = LENGTH * ROZMIAR_POLA
     x_gracza = 32
-    x_przeciwnika = config.szerokosc - bok - 8
+    x_przeciwnika = WIDTH - bok - 8
     y = 148
 
-    if config.rozmiar_planszy <= 0 or config.rozmiar_pola <= 0:
+    if LENGTH <= 0 or ROZMIAR_POLA <= 0:
         raise ValueError("Rozmiary planszy i pola muszą być dodatnie")
     if x_przeciwnika - (x_gracza + bok) < 40:
         raise ValueError("Okno za wąskie na dwie plansze 10x10 z numeracją")
-    if config.wysokosc - (y + bok) < 80:
+    if HEIGHT - (y + bok) < 80:
         raise ValueError("Okno za niskie na dwie plansze i komunikaty")
     return x_gracza, x_przeciwnika, y
 
