@@ -39,7 +39,7 @@ class MessageType(str, Enum): # typy wiadomości w komunikacji serwer-klient
 # USTAWIENIA LAN
 PORT = 8000
 LOCAL_IP = "0.0.0.0"
-HOST_IP = "192.168.100.134"  # by się połączyć, należy podać ip servera
+HOST_IP = "67.67.67.67"  # by się połączyć, należy podać ip servera
 # KOMUNIKATY NA INTERFEJS
 SHOT_HIT = "Trafiony!"
 SHOT_KILL = "Zatopiony!"
