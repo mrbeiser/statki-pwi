@@ -57,19 +57,21 @@ class GameLAN:
         try:
             message = json.loads(inc_message)
             message_type = message["type"]
-        except json.JSONDecodeError:
+        except (
+            json.JSONDecodeError
+        ):  # wywoła się jak Jason się obrazi i nie będzie chciał rozpakować wiadomości
             print(f"Nie udało się sparsować wiadomości od gracza {role}")
             out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
             await connection.send(out_message)
             return
-        except KeyError:
+        except KeyError:  # wywoła się gdy np. inc_message nie zawiera pola "type"
             print(
                 f"Nie udało się odczytać typu wiadomości od gracza {role} - błędny format"
             )
             out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
             await connection.send(out_message)
             return
-        except TypeError:
+        except TypeError:  # wywoła się gdy inc_messsage nie jest Jason i nie da się go zamienić na słownik
             print(f"Nieprawidłowy format wiadomości od {role}")
             out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
             await connection.send(out_message)
