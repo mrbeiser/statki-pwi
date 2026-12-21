@@ -11,6 +11,8 @@ from wybor_pol.czas_gry import (
 )
 from wybor_pol.uklad_plansz import pozycje_plansz
 from wybor_pol.wybieranie_pol import nazwa_pola
+from atak.atak import WyborAtaku
+from atak.confirm_button import create_confirm_button
 
 LIMIT = 60  # sekundy na wybór pola
 KOLOR_TEKSTU = (83, 30, 59)
@@ -31,6 +33,8 @@ class GameScene(Scene):
         self.start_gry = pygame.time.get_ticks()
         self.start_minuty = self.start_gry
         self.ostatnie_pole = None
+        self.wybor = WyborAtaku()
+        self.przycisk = create_confirm_button(self.strzel)
 
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
@@ -43,16 +47,26 @@ class GameScene(Scene):
             elif event.key == pygame.K_r:
                 self.przeciwnik.wyczysc_zaznaczenia()
                 self.ostatnie_pole = None
+                self.wybor.wyczysc()  
                 self.start_minuty = pygame.time.get_ticks()
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if czy_mozna_zaznaczac(self.start_minuty, pygame.time.get_ticks(), LIMIT):
-                pole = self.przeciwnik.pole_z_myszy(event.pos)
-                if pole is not None:
-                    wiersz, kolumna = pole
-                    if self.przeciwnik.zaznacz(kolumna, wiersz):
-                        self.ostatnie_pole = pole
-                        print("Pole:", nazwa_pola(pole))
-                        # tutaj podłączyć strzał (lan.client / bot)
+                self.wybor.handle_event(event)
+
+        self.przycisk.handle_event(event)
+
+    def strzel(self):
+        if not czy_mozna_zaznaczac(self.start_minuty, pygame.time.get_ticks(), LIMIT):
+            return
+        pole = self.wybor.potwierdz()
+        if pole is None:
+            print("Najpierw wybierz pole!")
+            return
+        wiersz, kolumna = pole
+        if self.przeciwnik.zaznacz(kolumna, wiersz):
+            self.ostatnie_pole = pole
+            print("Strzał:", nazwa_pola(pole))
+            # tutaj podłączyć strzał (lan.client / bot)
 
     def _napis(self, ekran, font, tekst, x, y, srodek=False, prawo=False):
         obraz = font.render(tekst, True, KOLOR_TEKSTU)
@@ -82,6 +96,13 @@ class GameScene(Scene):
 
         self.moja.rysuj(screen, self.font, self.font_opis, "TWOJA PLANSZA")
         self.przeciwnik.rysuj(screen, self.font, self.font_opis, "PLANSZA PRZECIWNIKA")
+        self.moja.rysuj(screen, self.font, self.font_opis, "TWOJA PLANSZA")
+        self.przeciwnik.rysuj(screen, self.font, self.font_opis, "PLANSZA PRZECIWNIKA")
+
+        self.wybor.draw(screen)
+        self.przycisk.draw(screen)
+
+        liczba = len(self.przeciwnik.zaznaczone)
 
         liczba = len(self.przeciwnik.zaznaczone)
         if koniec:

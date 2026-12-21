@@ -17,10 +17,11 @@ class WyborAtaku:
     def handle_event(self, event):
         """Kliknięcie na planszy przeciwnika wybiera pole (zastępuje poprzednie)."""
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            print("klik:", event.pos, "plansza:", ktora_plansza(event.pos))
             if ktora_plansza(event.pos) == "przeciwnik":
                 _, x_przeciwnika, y = pozycje_plansz()
                 self.wybrane_pole = wybierz_pole(event.pos, x_przeciwnika, y)
-
+                print("wybrane pole:", self.wybrane_pole)
     def draw(self, surface):
         """Rysuje ramkę wokół wybranego pola."""
         if self.wybrane_pole is None:
