@@ -1,5 +1,5 @@
 import unittest
-from czas_gry import (
+from wybor_pol.czas_gry import (
     czas_rozgrywki, formatuj_czas, pozostale_sekundy, czy_mozna_zaznaczac
 )
 

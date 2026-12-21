@@ -1,5 +1,5 @@
 import pygame
-from globalconfig import LENGTH, Pole, STATE, CELL_SIZE
+from globalconfig import LENGTH, Field, STATE, CELL_SIZE
 
 
 class Plansza:
@@ -8,7 +8,7 @@ class Plansza:
         self.y = y
         self.rozmiar_pola = rozmiar_pola
         self.pokazuj_statki = pokazuj_statki
-        self.pola = [[Pole(kolumna, wiersz) for kolumna in range(LENGTH)]
+        self.pola = [[Field(kolumna, wiersz) for kolumna in range(LENGTH)]
                      for wiersz in range(LENGTH)]
         self.zaznaczone = set()
 
@@ -21,7 +21,7 @@ class Plansza:
         return None
 
     def ustaw_stan(self, x, y, stan):
-        self.pola[y][x].zmiana_stanu(stan)
+        self.pola[y][x].change_state(stan)
         self.zaznaczone.discard((y, x))
 
     def pobierz_stan(self, x, y):

@@ -21,7 +21,7 @@ def pozycje_plansz():
 
 def ktora_plansza(pozycja_myszy):
     """zwraca gracz przeciwnik lub none na podstawie kliknięcia"""
-    from wybieranie_pol import wybierz_pole
+    from wybor_pol.wybieranie_pol import wybierz_pole
 
     x_gracza, x_przeciwnika, y = pozycje_plansz()
     if wybierz_pole(pozycja_myszy, x_gracza, y) is not None:

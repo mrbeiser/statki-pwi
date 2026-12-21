@@ -1,8 +1,8 @@
 """testy plansz"""
 import unittest
 import globalconfig
-from uklad_plansz import pozycje_plansz, ktora_plansza
-from wybieranie_pol import wybierz_pole
+from wybor_pol.uklad_plansz import pozycje_plansz, ktora_plansza
+from wybor_pol.wybieranie_pol import wybierz_pole
 
 
 class TestUkladPlansz(unittest.TestCase):

@@ -1,7 +1,7 @@
 """testy wybierania pól"""
 import unittest
 import globalconfig
-from wybieranie_pol import wybierz_pole, nazwa_pola
+from wybor_pol.wybieranie_pol import wybierz_pole, nazwa_pola
 
 
 class TestWybieraniePol(unittest.TestCase):
