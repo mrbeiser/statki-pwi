@@ -6,6 +6,7 @@ HEIGHT = 900
 
 # ROZMIAR PLANSZY
 LENGTH = 10
+CELL_SIZE = 36  # rozmiar jednego pola planszy w pikselach
 
 
 # STAN POLA
