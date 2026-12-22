@@ -14,6 +14,7 @@ class MainMenu(Scene):
         padd = WIDTH/15
         self.buttons = [
             Button(buttonpos, (HEIGHT / 2 - HEIGHT/5/2), (WIDTH/5), (HEIGHT / 5), "blue", "Lan", lambda: manager.change(LanTest(manager))),
+            Button(buttonpos, (HEIGHT / 2 - HEIGHT/5 - HEIGHT/8), (WIDTH/5), (HEIGHT / 5), "blue", "Gra", lambda: manager.change(GameScene(manager))),
             Button((2*buttonpos+padd), (HEIGHT / 2 - HEIGHT / 5 / 2), (WIDTH / 5), (HEIGHT / 5), "blue", "Bot",
                    lambda: manager.change(GameScene(manager))),
             Button((3*buttonpos+2*padd), (HEIGHT / 2 - HEIGHT/5/2), WIDTH / 5, HEIGHT / 5, "red", "Wyjście", lambda: manager.quit()),
