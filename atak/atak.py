@@ -1,8 +1,6 @@
 # 5. system atakowania - wybieranie pól przeciwnika
 import pygame
-import globalconfig
-from wybor_pol.uklad_plansz import pozycje_plansz, ktora_plansza
-from wybor_pol.wybieranie_pol import wybierz_pole
+from globalconfig import STATE, SHOT_WRONG
 
 
 class WyborAtaku:
@@ -11,27 +9,32 @@ class WyborAtaku:
     KOLOR_RAMKI = (200, 40, 40)
     GRUBOSC_RAMKI = 3
 
-    def __init__(self):
-        self.wybrane_pole = None  # (wiersz, kolumna) albo None
+    def __init__(self, plansza):
+        self.plansza = plansza      # plansza przeciwnika (obiekt Plansza)
+        self.wybrane_pole = None    # (wiersz, kolumna) albo None
+        self.komunikat = ""         # tekst do wyświetlenia graczowi
 
     def handle_event(self, event):
-        """Kliknięcie na planszy przeciwnika wybiera pole (zastępuje poprzednie)."""
+        """Kliknięcie wybiera pole (zastępuje poprzednie)."""
         if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            print("klik:", event.pos, "plansza:", ktora_plansza(event.pos))
-            if ktora_plansza(event.pos) == "przeciwnik":
-                _, x_przeciwnika, y = pozycje_plansz()
-                self.wybrane_pole = wybierz_pole(event.pos, x_przeciwnika, y)
-                print("wybrane pole:", self.wybrane_pole)
+            pole = self.plansza.pole_z_myszy(event.pos)
+            if pole is None:
+                return
+            wiersz, kolumna = pole
+            if self.plansza.pobierz_stan(kolumna, wiersz) in (STATE.HIT, STATE.MISS):
+                self.komunikat = SHOT_WRONG
+                return
+            self.wybrane_pole = pole
+            self.komunikat = ""
+
     def draw(self, surface):
         """Rysuje ramkę wokół wybranego pola."""
         if self.wybrane_pole is None:
             return
         wiersz, kolumna = self.wybrane_pole
-        _, x_przeciwnika, y = pozycje_plansz()
-        rozmiar = globalconfig.CELL_SIZE
-        ramka = pygame.Rect(x_przeciwnika + kolumna * rozmiar,
-                            y + wiersz * rozmiar,
-                            rozmiar, rozmiar)
+        r = self.plansza.rozmiar_pola
+        ramka = pygame.Rect(self.plansza.x + kolumna * r,
+                            self.plansza.y + wiersz * r, r, r)
         pygame.draw.rect(surface, self.KOLOR_RAMKI, ramka,
                          width=self.GRUBOSC_RAMKI)
 
@@ -44,3 +47,4 @@ class WyborAtaku:
     def wyczysc(self):
         """Usuwa wybór bez strzału."""
         self.wybrane_pole = None
+        self.komunikat = ""
