@@ -1,24 +1,24 @@
 from surfaces.plansza import *
-from globalconfig import STATE
+from globalconfig import FLEET
 from Ships_on_board.ship_construction import *
 
 
 # WARUNEK ZE JESLI COFAMY STATEK TO WRACA ON DO FLOTY, ZAMIANA STATKU NP Z 2 NA 1 ALBO Z 1 NA 2
-def ship_confirm(self):
+def ship_confirm(plansza, x0, y0, FLEET):
     count1, count2, previous_count = ship_construction(plansza, x0,y0)
     count = max(count1, count2)
     # jesli sa takie same to nie zmieniamy nic
     if count == previous_count:
         return True
-    if count not in fleet:
+    if count not in FLEET:Ļ
         return False
     if previous_count != 0:
-        fleet.append(previous_count)
+        FLEET.append(previous_count)
     if previous_count > count:
-        fleet.append(previous_count)
-    fleet.remove(count)
-    plansza.pola[y][x].saved_length += count
-    fleet.sort()
+        FLEET.append(previous_count)
+    FLEET.remove(count)
+    plansza.pola[y][x].saved_length += count #nie wiem czy nie jest bledem?
+    FLEET.sort()
     return True
 
 
