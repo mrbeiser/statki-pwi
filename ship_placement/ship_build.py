@@ -7,6 +7,7 @@ from ship_placement.ship_construction import ship_construction
 def build_ship(plansza: Plansza, x: int, y: int):
     maximum_length = 4
     if plansza.pobierz_stan(x, y) == STATE.SHIP:
+        # https://www.youtube.com/watch?v=3TRHDvP6qtU
         if x < 9 and y < 9 and plansza.pobierz_stan(x + 1, y + 1) == STATE.SHIP:  # skos
             return False
         if x > 0 and y > 0 and plansza.pobierz_stan(x - 1, y - 1) == STATE.SHIP:
