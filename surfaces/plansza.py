@@ -11,7 +11,7 @@ class Plansza:
         self.pola = [[Field(kolumna, wiersz) for kolumna in range(LENGTH)]
                      for wiersz in range(LENGTH)]
         self.zaznaczone = set()
-
+        self.fleet = [4,3,3,2,2,2,1,1,1,1]
     def pole_z_myszy(self, pozycja):
         x, y = pozycja
         kolumna = (x - self.x) // self.rozmiar_pola
