@@ -8,7 +8,8 @@ HEIGHT = 900
 LENGTH = 10
 CELL_SIZE = 36  # rozmiar jednego pola planszy w pikselach
 
-
+# ZESTAW STATKOW
+FLEET=[4,3,3,2,2,2,1,1,1,1]
 # STAN POLA
 class STATE(Enum):
     EMPTY = 0
@@ -59,6 +60,7 @@ class Field:
         self.x = x
         self.y = y
         self.stan_pola = STATE.EMPTY
+        self.saved_length = 0 #mozemu to dodac tu pls na potrzebe budowy statku?
 
     def change_state(self, stan):
         self.stan_pola = stan
