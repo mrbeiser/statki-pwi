@@ -44,6 +44,7 @@ class Pole:
         self.x = x
         self.y = y
         self.stan_pola = STATE.EMPTY
+        self.saved_length = 0 #mozemu to dodac tu pls na potrzebe budowy statku?
 
     def zmiana_stanu(self, stan):
         self.stan_pola = stan

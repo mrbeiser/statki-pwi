@@ -13,7 +13,7 @@ import socket
 import websockets
 from websockets.asyncio.server import ServerConnection
 
-from globalconfig import CONNECTION_SUCCESS, LOCAL_IP, PORT
+from Ships_on_board.globalconfig import CONNECTION_SUCCESS, LOCAL_IP, PORT
 
 
 class GameLAN:
