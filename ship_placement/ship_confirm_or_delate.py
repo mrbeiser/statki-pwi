@@ -3,7 +3,7 @@ from globalconfig import (
     STATE,
     FLEET
     )
-from Ships_on_board.ship_construction import *
+from ship_placement.ship_construction import ship_construction
 
 
 # WARUNEK ZE JESLI COFAMY STATEK TO WRACA ON DO FLOTY, ZAMIANA STATKU NP Z 2 NA 1 ALBO Z 1 NA 2
@@ -14,15 +14,16 @@ def ship_confirm(plansza: Plansza,x: int, y: int):
     # jesli sa takie same to nie zmieniamy nic
     if count == previous_count:
         return True
-    if count not in FLEET:
-        return False
+    available_fleet = list(fleet)
     if previous_count != 0:
-        fleet.append(previous_count)
-    if previous_count > count:
-        fleet.append(previous_count)
-    fleet.remove(count)
-    plansza.pola[y][x].saved_length += count
-    fleet.sort()
+        available_fleet.append(previous_count)
+    if count not in FLEET or count not in available_fleet:
+        return False
+    available_fleet.remove(count)
+    plansza.fleet[:] = sorted(available_fleet)
+    for ship_x, ship_y in ship_delete(plansza, x, y):
+        plansza.pola[ship_y][ship_x].saved_length = 0
+    plansza.pola[y][x].saved_length = count
     return True
 
 

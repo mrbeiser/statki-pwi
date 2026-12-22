@@ -1,6 +1,6 @@
 from globalconfig import STATE
 from surfaces.plansza import *
-import ship_construction
+from ship_placement.ship_construction import ship_construction
 
 # zasady budowania statkow(brak mozliwosci stawiania po ukosie)
 # dzieki temu ze odolujemy sie do kazdego "klocka" osobno skos dziala dla kazdego z nich a wiec tez nie ma problemow z przerwa 1 bloku miedzy statkami
