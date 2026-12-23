@@ -31,7 +31,7 @@ class Board:
         cell = self.cells[x][y]
         return cell.cell_state
 
-    def select(self, x, y) -> bool:
+    def select(self, x: int, y: int) -> bool:
         if not (0 <= x < LENGTH and 0 <= y < LENGTH):
             return False
         if (x, y) in self.selected:
