@@ -1,9 +1,7 @@
 """wybieranie pól na planszy"""
 
-from globalconfig import (
-    CELL_SIZE,
-    LENGTH
-)
+from globalconfig import CELL_SIZE, LENGTH
+
 
 def select_cell(
     mouse_pos: tuple[int, int],
@@ -31,7 +29,6 @@ def cell_name(cell: tuple[int, int] | None) -> str:
     if cell is None:
         return "poza planszą"
     column, row = cell
-    if not (0 <= column < LENGTH and
-            0 <= row < LENGTH):
+    if not (0 <= column < LENGTH and 0 <= row < LENGTH):
         raise ValueError("Pole poza planszą")
     return f"{chr(ord('A') + column)}{row + 1}"

@@ -1,14 +1,11 @@
-from surfaces.board import Board
-from globalconfig import (
-    STATE,
-    FLEET
-    )
+from globalconfig import FLEET, STATE
 from ship_placement.ship_construction import ship_construction
+from surfaces.board import Board
 
 
 # WARUNEK ZE JESLI COFAMY STATEK TO WRACA ON DO FLOTY, ZAMIANA STATKU NP Z 2 NA 1 ALBO Z 1 NA 2
 def ship_confirm(board: Board, x: int, y: int) -> bool:
-    count1, count2, previous_count = ship_construction(board, x,y)
+    count1, count2, previous_count = ship_construction(board, x, y)
     count = max(count1, count2)
     fleet = board.fleet
     # jesli sa takie same to nie zmieniamy nic
@@ -28,6 +25,7 @@ def ship_confirm(board: Board, x: int, y: int) -> bool:
 
 
 # system usuwania statku, niezgodnego/ wykorzystanego z floty
+
 
 def ship_delete(board: Board, x: int, y: int) -> list[tuple[int, int]]:
     to_delete: list[tuple[int, int]] = [(x, y)]

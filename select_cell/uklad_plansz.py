@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from globalconfig import WIDTH, HEIGHT, LENGTH, CELL_SIZE
+from globalconfig import CELL_SIZE, HEIGHT, LENGTH, WIDTH
 
 
 def boards_positions() -> tuple[int, int, int]:

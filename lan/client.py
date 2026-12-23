@@ -19,7 +19,9 @@ from globalconfig import CONNECTION_SUCCESS, HOST_IP, PORT, MessageType
 URI = f"ws://{HOST_IP}:{PORT}"
 
 
-async def take_input() -> dict[str, str]:  # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
+async def take_input() -> dict[
+    str, str
+]:  # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
     message = input(
         "Wpisz wiadomosc "
     )  # więc na ten moment będzie można wpisywać byle co, a kod zwraca trafiony

@@ -1,5 +1,7 @@
 """Tests for board layout."""
+
 import unittest
+
 import globalconfig
 from select_cell.uklad_plansz import boards_positions, which_board
 from select_cell.wybieranie_pol import select_cell
@@ -27,7 +29,7 @@ class TestBoardLayout(unittest.TestCase):
     def test_click_d5_on_enemy_board(self) -> None:
         _, right_x, y = boards_positions()
         cell_size = globalconfig.CELL_SIZE
-        position = (right_x + 3*cell_size + 5, y + 4*cell_size + 5)
+        position = (right_x + 3 * cell_size + 5, y + 4 * cell_size + 5)
         self.assertEqual(select_cell(position, right_x, y), (3, 4))
         self.assertEqual(which_board(position), "opponent")
 
@@ -35,5 +37,5 @@ class TestBoardLayout(unittest.TestCase):
         self.assertIsNone(which_board((-10, -10)))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()

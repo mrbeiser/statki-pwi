@@ -6,10 +6,10 @@ import pygame
 class Button:
     def __init__(
         self,
-        x: int | float,
-        y: int | float,
-        width: int | float,
-        height: int | float,
+        x: float,
+        y: float,
+        width: float,
+        height: float,
         color: str | tuple[int, int, int] | pygame.Color,
         text: str = "",
         on_click: Callable[[], None] | None = None,

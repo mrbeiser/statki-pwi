@@ -49,9 +49,7 @@ class GameLAN:
         elif connection is self.player_2:
             self.player_2 = None
 
-    def get_opponent(
-        self, connection: ServerConnection
-    ) -> ServerConnection | None:
+    def get_opponent(self, connection: ServerConnection) -> ServerConnection | None:
         if connection is self.player_1:
             return self.player_2
         else:
@@ -122,9 +120,7 @@ class GameLAN:
         out_message = self.prep_message(MessageType.SHOT_RESULT, role, response)
         await connection.send(out_message)
 
-    def prep_message(
-        self, payload_type: MessageType, role: str, response: str
-    ) -> str:
+    def prep_message(self, payload_type: MessageType, role: str, response: str) -> str:
         return json.dumps(
             {"type": payload_type, "role": role, "response": response},
             ensure_ascii=False,

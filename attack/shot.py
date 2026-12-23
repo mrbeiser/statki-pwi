@@ -41,10 +41,7 @@ def shot(board: Board, x: int, y: int) -> str:
 
     board.set_state(x, y, STATE.HIT)
     ship_cells = get_ship_cells(board, x, y)
-    if all(
-        board.get_state(column, row) == STATE.HIT
-        for column, row in ship_cells
-    ):
+    if all(board.get_state(column, row) == STATE.HIT for column, row in ship_cells):
         return SHOT_KILL
     return SHOT_HIT
 
@@ -56,6 +53,4 @@ def is_still_shooting(message: str) -> bool:
 
 def are_all_sunk(board: Board) -> bool:
     """True, jeśli na planszy nie został żaden nietrafiony kawałek statku."""
-    return not any(
-        cell.cell_state == STATE.SHIP for row in board.cells for cell in row
-    )
+    return not any(cell.cell_state == STATE.SHIP for row in board.cells for cell in row)
