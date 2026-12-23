@@ -55,12 +55,12 @@ SHOT_WRONG = "W to pole już strzelano"
 
 
 # Klasa pola. Domyślny stan pola to pusty
-class Field:
+class Cell:
     def __init__(self, x, y):
         self.x = x
         self.y = y
-        self.stan_pola = STATE.EMPTY
+        self.cell_state = STATE.EMPTY
         self.saved_length = 0 #mozemu to dodac tu pls na potrzebe budowy statku?
 
     def change_state(self, stan):
-        self.stan_pola = stan
+        self.cell_state = stan

@@ -29,8 +29,8 @@ class GameScene(Scene):
         self.font_zegar = pygame.font.Font(None, 27)
         self.font_tytul = pygame.font.Font(None, 36)
 
-        self.moja = Board(lewa_x, start_y, pokazuj_statki=True)
-        self.przeciwnik = Board(prawa_x, start_y, pokazuj_statki=False)
+        self.moja = Board(lewa_x, start_y, show_ships=True)
+        self.przeciwnik = Board(prawa_x, start_y, show_ships=False)
         self.start_gry = pygame.time.get_ticks()
         self.start_minuty = self.start_gry
         self.ostatnie_pole = None
@@ -41,8 +41,8 @@ class GameScene(Scene):
 
         # TYMCZASOWO do testów – usunąć, gdy będzie ustawianie statków
         for kolumna in range(3):
-            self.przeciwnik.ustaw_stan(kolumna, 2, STATE.SHIP)  # statek A3–C3
-        self.przeciwnik.ustaw_stan(5, 6, STATE.SHIP)            # statek F7
+            self.przeciwnik.set_state(kolumna, 2, STATE.SHIP)  # statek A3–C3
+        self.przeciwnik.set_state(5, 6, STATE.SHIP)            # statek F7
 
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
@@ -53,7 +53,7 @@ class GameScene(Scene):
 
                 self.manager.change(MainMenu(self.manager))
             elif event.key == pygame.K_r:
-                self.przeciwnik.wyczysc_zaznaczenia()
+                self.przeciwnik.clear_selection()
                 self.ostatnie_pole = None
                 self.wybor.wyczysc()
                 self.start_minuty = pygame.time.get_ticks()
@@ -113,8 +113,8 @@ class GameScene(Scene):
             prawo=True,
         )
 
-        self.moja.rysuj(screen, self.font, self.font_opis, "TWOJA PLANSZA")
-        self.przeciwnik.rysuj(screen, self.font, self.font_opis, "PLANSZA PRZECIWNIKA")
+        self.moja.draw(screen, self.font, self.font_opis, "TWOJA PLANSZA")
+        self.przeciwnik.draw(screen, self.font, self.font_opis, "PLANSZA PRZECIWNIKA")
 
         self.wybor.draw(screen)
         self.przycisk.draw(screen)

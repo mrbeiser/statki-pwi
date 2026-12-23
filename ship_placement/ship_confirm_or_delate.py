@@ -22,8 +22,8 @@ def ship_confirm(plansza: Board,x: int, y: int):
     available_fleet.remove(count)
     plansza.fleet[:] = sorted(available_fleet)
     for ship_x, ship_y in ship_delete(plansza, x, y):
-        plansza.pola[ship_y][ship_x].saved_length = 0
-    plansza.pola[y][x].saved_length = count
+        plansza.cells[ship_y][ship_x].saved_length = 0
+    plansza.cells[y][x].saved_length = count
     return True
 
 
@@ -34,25 +34,25 @@ def ship_delete(plansza: Board, x: int, y: int):
 
     # Sprawdzamy kolejne pola w prawo
     current_x = x
-    while current_x + 1 <= 9 and plansza.pobierz_stan(current_x + 1, y) == STATE.SHIP:
+    while current_x + 1 <= 9 and plansza.get_state(current_x + 1, y) == STATE.SHIP:
         current_x += 1
         to_delete.append((current_x, y))
 
     # Sprawdzamy kolejne pola w lewo
     current_x = x
-    while current_x - 1 >= 0 and plansza.pobierz_stan(current_x - 1, y) == STATE.SHIP:
+    while current_x - 1 >= 0 and plansza.get_state(current_x - 1, y) == STATE.SHIP:
         current_x -= 1
         to_delete.append((current_x, y))
 
     # Sprawdzamy kolejne pola w dół
     current_y = y
-    while current_y + 1 <= 9 and plansza.pobierz_stan(x, current_y + 1) == STATE.SHIP:
+    while current_y + 1 <= 9 and plansza.get_state(x, current_y + 1) == STATE.SHIP:
         current_y += 1
         to_delete.append((x, current_y))
 
     # Sprawdzamy kolejne pola w górę
     current_y = y
-    while current_y - 1 >= 0 and plansza.pobierz_stan(x, current_y - 1) == STATE.SHIP:
+    while current_y - 1 >= 0 and plansza.get_state(x, current_y - 1) == STATE.SHIP:
         current_y -= 1
         to_delete.append((x, current_y))
 

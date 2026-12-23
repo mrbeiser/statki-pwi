@@ -2,7 +2,7 @@ from globalconfig import LENGTH, SHOT_HIT, SHOT_KILL, SHOT_MISS, SHOT_WRONG, STA
 from surfaces.board import Board
 
 
-def get_ship_fields(plansza: Board, x: int, y: int) -> list[(int, int)]:
+def get_ship_cells(plansza: Board, x: int, y: int) -> list[(int, int)]:
     """Zwraca listę pól (wiersz, kolumna) statku, do którego należy to pole."""
     ship = []
     pos_to_check = [(x, y)]
@@ -12,7 +12,7 @@ def get_ship_fields(plansza: Board, x: int, y: int) -> list[(int, int)]:
         if (w, k) in checked or not (0 <= w < LENGTH and 0 <= k < LENGTH):
             continue
         checked.add((w, k))
-        if plansza.pobierz_stan(k, w) not in (STATE.SHIP, STATE.HIT):
+        if plansza.get_state(k, w) not in (STATE.SHIP, STATE.HIT):
             continue
         ship.append((w, k))
         for dw, dk in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -22,16 +22,16 @@ def get_ship_fields(plansza: Board, x: int, y: int) -> list[(int, int)]:
 
 def shot(board: Board, x: int, y: int) -> STATE:
     """Zmienia stan pola na planszy i zwraca komunikat z globalconfig."""
-    stan = board.pobierz_stan(x, y)
+    stan = board.get_state(x, y)
     if stan in (STATE.HIT, STATE.MISS):
         return SHOT_WRONG
     if stan == STATE.EMPTY:
-        board.ustaw_stan(x, y, STATE.MISS)
+        board.set_state(x, y, STATE.MISS)
         return SHOT_MISS
 
-    board.ustaw_stan(x, y, STATE.HIT)
-    statek = get_ship_fields(board, x, y)
-    if all(board.pobierz_stan(column, row) == STATE.HIT for column, row in statek):
+    board.set_state(x, y, STATE.HIT)
+    statek = get_ship_cells(board, x, y)
+    if all(board.get_state(column, row) == STATE.HIT for column, row in statek):
         return SHOT_KILL
     return SHOT_HIT
 

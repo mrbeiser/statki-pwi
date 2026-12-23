@@ -1,82 +1,96 @@
 import pygame
-from globalconfig import LENGTH, Field, STATE, CELL_SIZE, FLEET
+
+from globalconfig import CELL_SIZE, FLEET, LENGTH, STATE, Cell
 
 
 class Board:
-    def __init__(self, x, y, rozmiar_pola=CELL_SIZE, pokazuj_statki=True):
+    def __init__(self, x: int, y: int, show_ships=True) -> None:
         self.x = x
         self.y = y
-        self.rozmiar_pola = rozmiar_pola
-        self.pokazuj_statki = pokazuj_statki
-        self.pola = [[Field(kolumna, wiersz) for kolumna in range(LENGTH)]
-                     for wiersz in range(LENGTH)]
-        self.zaznaczone = set()
+        self.cell_size = CELL_SIZE
+        self.show_ships = show_ships
+        self.cells = [
+            [Cell(column, row) for column in range(LENGTH)] for row in range(LENGTH)
+        ]
+        self.selected = set()
         self.fleet = FLEET
-    def pole_z_myszy(self, pozycja):
-        x, y = pozycja
-        kolumna = (x - self.x) // self.rozmiar_pola
-        wiersz = (y - self.y) // self.rozmiar_pola
-        if 0 <= kolumna < LENGTH and 0 <= wiersz < LENGTH:
-            return wiersz, kolumna
+
+    def cell_from_mouse(self, position: tuple[int, int]) -> tuple[int, int] | None:
+        x, y = position
+        column = (x - self.x) // self.cell_size
+        row = (y - self.y) // self.cell_size
+        if 0 <= column < LENGTH and 0 <= row < LENGTH:
+            return column, row
         return None
 
-    def ustaw_stan(self, x, y, stan):
-        self.pola[y][x].change_state(stan)
-        self.zaznaczone.discard((y, x))
+    def set_state(self, x: int, y: int, state: STATE) -> None:
+        self.cells[x][y].change_state(state)
+        self.selected.discard((y, x))
 
-    def pobierz_stan(self, x, y):
-        return self.pola[y][x].stan_pola
+    def get_state(self, x: int, y: int) -> STATE:
+        cell = self.cells[x][y]
+        return cell.cell_state
 
-    def zaznacz(self, x, y):
+    def select(self, x, y) -> bool:
         if not (0 <= x < LENGTH and 0 <= y < LENGTH):
             return False
-        if (y, x) in self.zaznaczone:
+        if (x, y) in self.selected:
             return False
-        if self.pobierz_stan(x, y) in (STATE.HIT, STATE.MISS):
+        if self.get_state(x, y) in (STATE.HIT, STATE.MISS):
             return False
-        self.zaznaczone.add((y, x))
+        self.selected.add((x, y))
         return True
 
-    def wyczysc_zaznaczenia(self):
-        self.zaznaczone.clear()
+    def clear_selection(self) -> None:
+        self.selected.clear()
 
-    def rysuj(self, ekran, font, font_naglowek, tytul):
-        bok = LENGTH * self.rozmiar_pola
-        naglowek = font_naglowek.render(tytul, True, (83, 30, 59))
-        ekran.blit(naglowek, (self.x + (bok - naglowek.get_width()) // 2, self.y - 69))
-        wskazane = self.pole_z_myszy(pygame.mouse.get_pos())
+    def draw(
+        self,
+        display: pygame.Surface,
+        font: pygame.Font,
+        font_header: pygame.Font,
+        title: str,
+    ) -> None:
+        side = LENGTH * self.cell_size
+        header = font_header.render(title, True, (83, 30, 59))
+        display.blit(header, (self.x + (side - header.get_width()) // 2, self.y - 69))
+        pointed = self.cell_from_mouse(pygame.mouse.get_pos())
 
-        for wiersz in range(LENGTH):
-            for kolumna in range(LENGTH):
-                stan = self.pobierz_stan(kolumna, wiersz)
-                if stan == STATE.HIT:
-                    kolor = (220, 55, 85)
-                elif stan == STATE.MISS:
-                    kolor = (157, 177, 200)
-                elif stan == STATE.SHIP and self.pokazuj_statki:
-                    kolor = (110, 108, 132)
-                elif (wiersz, kolumna) in self.zaznaczone:
-                    kolor = (255, 20, 140)
-                elif wskazane == (wiersz, kolumna) and not self.pokazuj_statki:
-                    kolor = (255, 100, 130)
-                elif self.pokazuj_statki:
-                    kolor = (250, 244, 249)
+        for row in range(LENGTH):
+            for column in range(LENGTH):
+                state = self.get_state(column, row)
+                if state == STATE.HIT:
+                    colour = (220, 55, 85)
+                elif state == STATE.MISS:
+                    colour = (157, 177, 200)
+                elif state == STATE.SHIP and self.show_ships:
+                    colour = (110, 108, 132)
+                elif (column, row) in self.selected:
+                    colour = (255, 20, 140)
+                elif pointed == (column, row) and not self.show_ships:
+                    colour = (255, 100, 130)
+                elif self.show_ships:
+                    colour = (250, 244, 249)
                 else:
-                    kolor = (255, 238, 243)
+                    colour = (255, 238, 243)
 
-                prostokat = pygame.Rect(
-                    self.x + kolumna * self.rozmiar_pola,
-                    self.y + wiersz * self.rozmiar_pola,
-                    self.rozmiar_pola,
-                    self.rozmiar_pola,
+                rectangle = pygame.Rect(
+                    self.x + column * self.cell_size,
+                    self.y + row * self.cell_size,
+                    self.cell_size,
+                    self.cell_size,
                 )
-                pygame.draw.rect(ekran, kolor, prostokat)
-                pygame.draw.rect(ekran, (167, 73, 110), prostokat, 1)
+                pygame.draw.rect(display, colour, rectangle)
+                pygame.draw.rect(display, (167, 73, 110), rectangle, 1)
 
         for i in range(LENGTH):
-            litera = font.render(chr(65 + i), True, (83, 30, 59))
-            x = self.x + i * self.rozmiar_pola + (self.rozmiar_pola - litera.get_width()) // 2
-            ekran.blit(litera, (x, self.y - 29))
-            numer = font.render(str(i + 1), True, (83, 30, 59))
-            y = self.y + i * self.rozmiar_pola + (self.rozmiar_pola - numer.get_height()) // 2
-            ekran.blit(numer, (self.x - numer.get_width() - 8, y))
+            char = font.render(chr(65 + i), True, (83, 30, 59))
+            x = self.x + i * self.cell_size + (self.cell_size - char.get_width()) // 2
+            display.blit(char, (x, self.y - 29))
+            number = font.render(str(i + 1), True, (83, 30, 59))
+            y = (
+                self.y
+                + i * self.cell_size
+                + (self.cell_size - number.get_height()) // 2
+            )
+            display.blit(number, (self.x - number.get_width() - 8, y))
