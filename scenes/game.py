@@ -11,9 +11,9 @@ from wybor_pol.czas_gry import (
 )
 from wybor_pol.uklad_plansz import pozycje_plansz
 from wybor_pol.wybieranie_pol import nazwa_pola
-from atak.atak import WyborAtaku
-from atak.confirm_button import create_confirm_button
-from atak.strzal import oddaj_strzal, czy_dalej_strzela, wszystkie_zatopione
+from attack.attack import ChooseField
+from attack.confirm_button import create_confirm_button
+from attack.shot import shot, is_still_shooting, are_all_sunk
 
 LIMIT = 60  # sekundy na wybór pola
 KOLOR_TEKSTU = (83, 30, 59)
@@ -36,7 +36,7 @@ class GameScene(Scene):
         self.ostatnie_pole = None
         self.koniec_gry = False
 
-        self.wybor = WyborAtaku(self.przeciwnik)
+        self.wybor = ChooseField(self.przeciwnik)
         self.przycisk = create_confirm_button(self.strzel)
 
         # TYMCZASOWO do testów – usunąć, gdy będzie ustawianie statków
@@ -76,15 +76,15 @@ class GameScene(Scene):
             return
 
         wiersz, kolumna = pole
-        komunikat = oddaj_strzal(self.przeciwnik, wiersz, kolumna)
+        komunikat = shot(self.przeciwnik, wiersz, kolumna)
         self.wybor.komunikat = komunikat
         self.ostatnie_pole = pole
         print("Strzał:", nazwa_pola(pole), "->", komunikat)
 
-        if komunikat == SHOT_KILL and wszystkie_zatopione(self.przeciwnik):
+        if komunikat == SHOT_KILL and are_all_sunk(self.przeciwnik):
             self.wybor.komunikat = "Wygrana! Wszystkie statki zatopione!"
             self.koniec_gry = True
-        elif not czy_dalej_strzela(komunikat):
+        elif not is_still_shooting(komunikat):
             pass  # tutaj tura przeciwnika (lan.client / bot)
 
     def _napis(self, ekran, font, tekst, x, y, srodek=False, prawo=False):
