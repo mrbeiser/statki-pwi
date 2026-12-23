@@ -13,7 +13,7 @@ font = pygame.font.SysFont("Arial", 20)
 font_header = pygame.font.SysFont("Arial", 30)
 def texts():
     tex = font.render(text, True, (0, 0, 0))
-    screen.blit(tex, (20, 465))
+    screen.blit(tex, (20, 520))
 
 last_button = None #ostatnie pole nie zaenterowanego statku
 
