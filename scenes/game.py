@@ -55,7 +55,7 @@ class GameScene(Scene):
             elif event.key == pygame.K_r:
                 self.przeciwnik.clear_selection()
                 self.ostatnie_pole = None
-                self.wybor.wyczysc()
+                self.wybor.clear()
                 self.start_minuty = pygame.time.get_ticks()
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if not self.koniec_gry and can_select(
@@ -70,7 +70,7 @@ class GameScene(Scene):
             return
         if not can_select(self.start_minuty, pygame.time.get_ticks(), LIMIT):
             return
-        pole = self.wybor.potwierdz()
+        pole = self.wybor.confirm()
         if pole is None:
             self.wybor.komunikat = "Najpierw wybierz pole!"
             return

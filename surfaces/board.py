@@ -4,7 +4,7 @@ from globalconfig import CELL_SIZE, FLEET, LENGTH, STATE, Cell
 
 
 class Board:
-    def __init__(self, x: int, y: int, show_ships=True) -> None:
+    def __init__(self, x: int, y: int, show_ships: bool = True) -> None:
         self.x = x
         self.y = y
         self.cell_size = CELL_SIZE
@@ -12,7 +12,7 @@ class Board:
         self.cells = [
             [Cell(column, row) for column in range(LENGTH)] for row in range(LENGTH)
         ]
-        self.selected = set()
+        self.selected: set[tuple[int, int]] = set()
         self.fleet = FLEET
 
     def cell_from_mouse(self, position: tuple[int, int]) -> tuple[int, int] | None:

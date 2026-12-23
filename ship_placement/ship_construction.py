@@ -1,9 +1,9 @@
 from globalconfig import STATE
-from surfaces.board import *
+from surfaces.board import Board
 
 
 # funkcja majaca za zadanie zliczenie dlugosci statku, pomocna tez przy odejmowaniu dlugosci
-def ship_construction(board: Board, x0: int, y0: int):
+def ship_construction(board: Board, x0: int, y0: int) -> tuple[int, int, int]:
     x = x0
     y = y0
     x_length = 1

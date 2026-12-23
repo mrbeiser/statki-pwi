@@ -21,13 +21,13 @@ def boards_positions() -> tuple[int, int, int]:
     return x_player, x_enemy, y
 
 
-def which_board(mouse_pos: tuple[int, int]) -> Literal["gracz", "przeciwnik"] | None:
+def which_board(mouse_pos: tuple[int, int]) -> Literal["player", "opponent"] | None:
     """zwraca gracz przeciwnik lub none na podstawie kliknięcia"""
     from select_cell.wybieranie_pol import select_cell
 
     x_player, x_enemy, y = boards_positions()
     if select_cell(mouse_pos, x_player, y) is not None:
-        return "gracz"
+        return "player"
     if select_cell(mouse_pos, x_enemy, y) is not None:
-        return "przeciwnik"
+        return "opponent"
     return None

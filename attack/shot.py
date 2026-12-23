@@ -2,47 +2,60 @@ from globalconfig import LENGTH, SHOT_HIT, SHOT_KILL, SHOT_MISS, SHOT_WRONG, STA
 from surfaces.board import Board
 
 
-def get_ship_cells(plansza: Board, x: int, y: int) -> list[(int, int)]:
+def get_ship_cells(board: Board, x: int, y: int) -> list[tuple[int, int]]:
     """Zwraca listę pól (wiersz, kolumna) statku, do którego należy to pole."""
     ship = []
     pos_to_check = [(x, y)]
-    checked = set()
+    visited: set[tuple[int, int]] = set()
     while pos_to_check:
-        w, k = pos_to_check.pop()
-        if (w, k) in checked or not (0 <= w < LENGTH and 0 <= k < LENGTH):
+        first_coordinate, second_coordinate = pos_to_check.pop()
+        if (first_coordinate, second_coordinate) in visited or not (
+            0 <= first_coordinate < LENGTH and 0 <= second_coordinate < LENGTH
+        ):
             continue
-        checked.add((w, k))
-        if plansza.get_state(k, w) not in (STATE.SHIP, STATE.HIT):
+        visited.add((first_coordinate, second_coordinate))
+        if board.get_state(second_coordinate, first_coordinate) not in (
+            STATE.SHIP,
+            STATE.HIT,
+        ):
             continue
-        ship.append((w, k))
-        for dw, dk in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            pos_to_check.append((w + dw, k + dk))
+        ship.append((first_coordinate, second_coordinate))
+        for first_delta, second_delta in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            pos_to_check.append(
+                (
+                    first_coordinate + first_delta,
+                    second_coordinate + second_delta,
+                )
+            )
     return ship
 
 
-def shot(board: Board, x: int, y: int) -> STATE:
+def shot(board: Board, x: int, y: int) -> str:
     """Zmienia stan pola na planszy i zwraca komunikat z globalconfig."""
-    stan = board.get_state(x, y)
-    if stan in (STATE.HIT, STATE.MISS):
+    state = board.get_state(x, y)
+    if state in (STATE.HIT, STATE.MISS):
         return SHOT_WRONG
-    if stan == STATE.EMPTY:
+    if state == STATE.EMPTY:
         board.set_state(x, y, STATE.MISS)
         return SHOT_MISS
 
     board.set_state(x, y, STATE.HIT)
-    statek = get_ship_cells(board, x, y)
-    if all(board.get_state(column, row) == STATE.HIT for column, row in statek):
+    ship_cells = get_ship_cells(board, x, y)
+    if all(
+        board.get_state(column, row) == STATE.HIT
+        for column, row in ship_cells
+    ):
         return SHOT_KILL
     return SHOT_HIT
 
 
-def is_still_shooting(komunikat):
+def is_still_shooting(message: str) -> bool:
     """Po trafieniu gracz strzela dalej, po pudle zmiana tury."""
-    return komunikat != SHOT_MISS
+    return message != SHOT_MISS
 
 
-def are_all_sunk(plansza):
+def are_all_sunk(board: Board) -> bool:
     """True, jeśli na planszy nie został żaden nietrafiony kawałek statku."""
     return not any(
-        pole.stan_pola == STATE.SHIP for rzad in plansza.pola for pole in rzad
+        cell.cell_state == STATE.SHIP for row in board.cells for cell in row
     )

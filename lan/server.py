@@ -33,10 +33,10 @@ from globalconfig import (
 
 class GameLAN:
     def __init__(self) -> None:
-        self.player_1: ServerConnection = None
-        self.player_2: ServerConnection = None
-        self.current_turn: ServerConnection = None  # kto aktualnie strzela
-        self.is_ready: dict = {
+        self.player_1: ServerConnection | None = None
+        self.player_2: ServerConnection | None = None
+        self.current_turn: ServerConnection | None = None  # kto aktualnie strzela
+        self.is_ready: dict[str, bool] = {
             "player_1": False,
             "player_2": False,
         }  # czy gracz skończył ustawiać statki
@@ -49,7 +49,9 @@ class GameLAN:
         elif connection is self.player_2:
             self.player_2 = None
 
-    def get_opponent(self, connection: ServerConnection) -> ServerConnection:
+    def get_opponent(
+        self, connection: ServerConnection
+    ) -> ServerConnection | None:
         if connection is self.player_1:
             return self.player_2
         else:
@@ -100,8 +102,8 @@ class GameLAN:
                 str  # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
             )
             if state is STATE.SHIP:
-                czy_zatopil = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
-                if czy_zatopil:
+                ship_sunk = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
+                if ship_sunk:
                     response = SHOT_KILL
                 else:
                     response = SHOT_HIT
@@ -120,7 +122,9 @@ class GameLAN:
         out_message = self.prep_message(MessageType.SHOT_RESULT, role, response)
         await connection.send(out_message)
 
-    def prep_message(self, payload_type: MessageType, role: str, response: str):
+    def prep_message(
+        self, payload_type: MessageType, role: str, response: str
+    ) -> str:
         return json.dumps(
             {"type": payload_type, "role": role, "response": response},
             ensure_ascii=False,
@@ -136,7 +140,7 @@ def get_host_ip() -> (
 
 
 async def handler(connection: ServerConnection) -> None:
-    role = None
+    role: str | None = None
     try:
         if game.player_1 is None:  # jesli slot nie jest zajety -> zajmij
             game.player_1 = connection

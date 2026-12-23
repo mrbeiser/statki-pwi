@@ -16,8 +16,8 @@ class TestBoardLayout(unittest.TestCase):
 
     def test_left_is_player_board(self) -> None:
         left_x, right_x, y = boards_positions()
-        self.assertEqual(which_board((left_x, y)), "gracz")
-        self.assertEqual(which_board((right_x, y)), "przeciwnik")
+        self.assertEqual(which_board((left_x, y)), "player")
+        self.assertEqual(which_board((right_x, y)), "opponent")
 
     def test_click_between_boards(self) -> None:
         left_x, right_x, y = boards_positions()
@@ -29,7 +29,7 @@ class TestBoardLayout(unittest.TestCase):
         cell_size = globalconfig.CELL_SIZE
         position = (right_x + 3*cell_size + 5, y + 4*cell_size + 5)
         self.assertEqual(select_cell(position, right_x, y), (3, 4))
-        self.assertEqual(which_board(position), "przeciwnik")
+        self.assertEqual(which_board(position), "opponent")
 
     def test_click_outside_window(self) -> None:
         self.assertIsNone(which_board((-10, -10)))

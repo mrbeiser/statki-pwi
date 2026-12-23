@@ -1,10 +1,10 @@
 from globalconfig import STATE
-from surfaces.board import *
+from surfaces.board import Board
 from ship_placement.ship_construction import ship_construction
 
 # zasady budowania statkow(brak mozliwosci stawiania po ukosie)
 # dzieki temu ze odolujemy sie do kazdego "klocka" osobno skos dziala dla kazdego z nich a wiec tez nie ma problemow z przerwa 1 bloku miedzy statkami
-def build_ship(board: Board, x: int, y: int):
+def build_ship(board: Board, x: int, y: int) -> bool:
     maximum_length = 4
     if board.get_state(x, y) == STATE.SHIP:
         # https://www.youtube.com/watch?v=3TRHDvP6qtU

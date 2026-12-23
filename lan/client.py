@@ -19,9 +19,7 @@ from globalconfig import CONNECTION_SUCCESS, HOST_IP, PORT, MessageType
 URI = f"ws://{HOST_IP}:{PORT}"
 
 
-async def take_input() -> (
-    dict
-):  # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
+async def take_input() -> dict[str, str]:  # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
     message = input(
         "Wpisz wiadomosc "
     )  # więc na ten moment będzie można wpisywać byle co, a kod zwraca trafiony
@@ -63,7 +61,9 @@ async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przy
 
 
 async def send_message(
-    payload_type: MessageType, message: dict, connection: ClientConnection
+    payload_type: MessageType,
+    message: str | dict[str, str],
+    connection: ClientConnection,
 ) -> None:
     await connection.send(
         json.dumps(
