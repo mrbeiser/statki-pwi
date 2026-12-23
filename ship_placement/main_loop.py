@@ -34,10 +34,10 @@ while running:
                 else:
                     text = "you can't construct this ship"
                     # USUWANIE STATKU!!!!
-                for bx, by in ship_delete(board, x, y):
-                    board.set_state(bx, by, STATE.EMPTY)
-                    board.cells[bx][by].saved_length = 0
-                    last_button = None
+                    for bx, by in ship_delete(board, x, y):
+                        board.set_state(bx, by, STATE.EMPTY)
+                        board.cells[bx][by].saved_length = 0
+                last_button = None
 
         elif event.type == MOUSEBUTTONDOWN:
             button=board.cell_from_mouse(event.pos)
@@ -55,9 +55,9 @@ while running:
 
                 elif event.button == 3 and board.get_state(x,y)==STATE.SHIP:  # prawy przycisk to usuń pole
                             board.set_state(x, y, STATE.SHIP)
-                            previous_length = board.cells[(x,y)].saved_length
+                            previous_length = board.cells[x][y].saved_length
                             for bx, by in ship_delete(board, x, y): #zapominanie statku
-                                board.cells[(bx,by)].saved_length = 0
+                                board.cells[bx][by].saved_length = 0
                             board.set_state(x,y,STATE.EMPTY)# pamietamy o usuwaniu tez zaznaczonego przed chwila
                             if previous_length != 0: #powrot statku do floty
                                 board.fleet.append(previous_length)
@@ -67,9 +67,9 @@ while running:
                 last_button = None
                 for by in range(10):
                     for bx in range(10):
-                        if board.get_state(bx,by)==STATE.SHIP and board.cells[(bx,by)].saved_length == 0:
+                        if board.get_state(bx,by)==STATE.SHIP and board.cells[bx][by].saved_length == 0:
                             last_button = (bx, by)
     screen.fill((255, 192, 203))
-    board()
+    board.draw(screen, font, font_header, "TWOJA PLANSZA")
     texts()
     pygame.display.flip()
