@@ -2,18 +2,18 @@ import pygame
 
 from scenes.scene import Scene
 from globalconfig import WIDTH, HEIGHT, STATE, SHOT_KILL
-from surfaces.plansza import Plansza
-from wybor_pol.czas_gry import (
-    czas_rozgrywki,
-    czy_mozna_zaznaczac,
-    formatuj_czas,
-    pozostale_sekundy,
+from surfaces.board import Board
+from select_cell.czas_gry import (
+    game_time,
+    can_select,
+    format_time,
+    seconds_left,
 )
-from wybor_pol.uklad_plansz import pozycje_plansz
-from wybor_pol.wybieranie_pol import nazwa_pola
-from atak.atak import WyborAtaku
-from atak.confirm_button import create_confirm_button
-from atak.strzal import oddaj_strzal, czy_dalej_strzela, wszystkie_zatopione
+from select_cell.uklad_plansz import boards_positions
+from select_cell.wybieranie_pol import cell_name
+from attack.attack import ChooseCell
+from attack.confirm_button import create_confirm_button
+from attack.shot import shot, is_still_shooting, are_all_sunk
 
 LIMIT = 60  # sekundy na wybór pola
 KOLOR_TEKSTU = (83, 30, 59)
@@ -23,26 +23,26 @@ KOLOR_TLA = (255, 192, 203)
 class GameScene(Scene):
     def __init__(self, manager):
         super().__init__(manager)
-        lewa_x, prawa_x, start_y = pozycje_plansz()
+        lewa_x, prawa_x, start_y = boards_positions()
         self.font = pygame.font.Font(None, 23)
         self.font_opis = pygame.font.Font(None, 26)
         self.font_zegar = pygame.font.Font(None, 27)
         self.font_tytul = pygame.font.Font(None, 36)
 
-        self.moja = Plansza(lewa_x, start_y, pokazuj_statki=True)
-        self.przeciwnik = Plansza(prawa_x, start_y, pokazuj_statki=False)
+        self.moja = Board(lewa_x, start_y, show_ships=True)
+        self.przeciwnik = Board(prawa_x, start_y, show_ships=False)
         self.start_gry = pygame.time.get_ticks()
         self.start_minuty = self.start_gry
         self.ostatnie_pole = None
         self.koniec_gry = False
 
-        self.wybor = WyborAtaku(self.przeciwnik)
+        self.wybor = ChooseCell(self.przeciwnik)
         self.przycisk = create_confirm_button(self.strzel)
 
         # TYMCZASOWO do testów – usunąć, gdy będzie ustawianie statków
         for kolumna in range(3):
-            self.przeciwnik.ustaw_stan(kolumna, 2, STATE.SHIP)  # statek A3–C3
-        self.przeciwnik.ustaw_stan(5, 6, STATE.SHIP)            # statek F7
+            self.przeciwnik.set_state(kolumna, 2, STATE.SHIP)  # statek A3–C3
+        self.przeciwnik.set_state(5, 6, STATE.SHIP)            # statek F7
 
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
@@ -53,12 +53,12 @@ class GameScene(Scene):
 
                 self.manager.change(MainMenu(self.manager))
             elif event.key == pygame.K_r:
-                self.przeciwnik.wyczysc_zaznaczenia()
+                self.przeciwnik.clear_selection()
                 self.ostatnie_pole = None
-                self.wybor.wyczysc()
+                self.wybor.clear()
                 self.start_minuty = pygame.time.get_ticks()
         elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-            if not self.koniec_gry and czy_mozna_zaznaczac(
+            if not self.koniec_gry and can_select(
                 self.start_minuty, pygame.time.get_ticks(), LIMIT
             ):
                 self.wybor.handle_event(event)
@@ -68,23 +68,23 @@ class GameScene(Scene):
     def strzel(self):
         if self.koniec_gry:
             return
-        if not czy_mozna_zaznaczac(self.start_minuty, pygame.time.get_ticks(), LIMIT):
+        if not can_select(self.start_minuty, pygame.time.get_ticks(), LIMIT):
             return
-        pole = self.wybor.potwierdz()
+        pole = self.wybor.confirm()
         if pole is None:
-            self.wybor.komunikat = "Najpierw wybierz pole!"
+            self.wybor.message = "Najpierw wybierz pole!"
             return
 
         wiersz, kolumna = pole
-        komunikat = oddaj_strzal(self.przeciwnik, wiersz, kolumna)
-        self.wybor.komunikat = komunikat
+        komunikat = shot(self.przeciwnik, wiersz, kolumna)
+        self.wybor.message = komunikat
         self.ostatnie_pole = pole
-        print("Strzał:", nazwa_pola(pole), "->", komunikat)
+        print("Strzał:", cell_name(pole), "->", komunikat)
 
-        if komunikat == SHOT_KILL and wszystkie_zatopione(self.przeciwnik):
-            self.wybor.komunikat = "Wygrana! Wszystkie statki zatopione!"
+        if komunikat == SHOT_KILL and are_all_sunk(self.przeciwnik):
+            self.wybor.message = "Wygrana! Wszystkie statki zatopione!"
             self.koniec_gry = True
-        elif not czy_dalej_strzela(komunikat):
+        elif not is_still_shooting(komunikat):
             pass  # tutaj tura przeciwnika (lan.client / bot)
 
     def _napis(self, ekran, font, tekst, x, y, srodek=False, prawo=False):
@@ -97,9 +97,9 @@ class GameScene(Scene):
 
     def draw(self, screen):
         teraz = pygame.time.get_ticks()
-        pozostalo = pozostale_sekundy(self.start_minuty, teraz, LIMIT)
-        koniec = not czy_mozna_zaznaczac(self.start_minuty, teraz, LIMIT)
-        caly_czas = formatuj_czas(czas_rozgrywki(self.start_gry, teraz))
+        pozostalo = seconds_left(self.start_minuty, teraz, LIMIT)
+        koniec = not can_select(self.start_minuty, teraz, LIMIT)
+        caly_czas = format_time(game_time(self.start_gry, teraz))
 
         screen.fill(KOLOR_TLA)
         self._napis(screen, self.font_zegar, f"Czas gry: {caly_czas}", 12, 14)
@@ -113,14 +113,14 @@ class GameScene(Scene):
             prawo=True,
         )
 
-        self.moja.rysuj(screen, self.font, self.font_opis, "TWOJA PLANSZA")
-        self.przeciwnik.rysuj(screen, self.font, self.font_opis, "PLANSZA PRZECIWNIKA")
+        self.moja.draw(screen, self.font, self.font_opis, "TWOJA PLANSZA")
+        self.przeciwnik.draw(screen, self.font, self.font_opis, "PLANSZA PRZECIWNIKA")
 
         self.wybor.draw(screen)
         self.przycisk.draw(screen)
 
-        if self.wybor.komunikat:
-            self._napis(screen, self.font_tytul, self.wybor.komunikat,
+        if self.wybor.message:
+            self._napis(screen, self.font_tytul, self.wybor.message,
                         WIDTH // 2, 640, srodek=True)
 
         if koniec:
@@ -128,7 +128,7 @@ class GameScene(Scene):
         elif self.ostatnie_pole is None:
             status = "Wybierz pole na prawej planszy"
         else:
-            status = f"Ostatni strzał: {nazwa_pola(self.ostatnie_pole)}"
+            status = f"Ostatni strzał: {cell_name(self.ostatnie_pole)}"
         self._napis(
             screen, self.font_opis, status, WIDTH // 2, HEIGHT - 78, srodek=True
         )
