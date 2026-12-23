@@ -1,5 +1,6 @@
 import pygame
 
+from ship_placement.main_loop import ShipPlacement
 from scenes.scene import Scene
 from globalconfig import WIDTH, HEIGHT, STATE, SHOT_KILL
 from surfaces.board import Board
@@ -38,32 +39,46 @@ class GameScene(Scene):
 
         self.wybor = ChooseCell(self.przeciwnik)
         self.przycisk = create_confirm_button(self.strzel)
-
+        self.placement = ShipPlacement(self.moja, self.font, self.font_opis)
+        self.ships_placed = False
         # TYMCZASOWO do testów – usunąć, gdy będzie ustawianie statków
         for kolumna in range(3):
             self.przeciwnik.set_state(kolumna, 2, STATE.SHIP)  # statek A3–C3
         self.przeciwnik.set_state(5, 6, STATE.SHIP)            # statek F7
 
     def handle_event(self, event):
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                from scenes.mainmenu import (
-                    MainMenu,
-                )  # lokalnie - unika importu kołowego
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            from scenes.mainmenu import (
+                MainMenu,
+            )  # lokalnie - unika importu kołowego
 
-                self.manager.change(MainMenu(self.manager))
-            elif event.key == pygame.K_r:
-                self.przeciwnik.clear_selection()
-                self.ostatnie_pole = None
-                self.wybor.clear()
-                self.start_minuty = pygame.time.get_ticks()
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+            self.manager.change(MainMenu(self.manager))
+            return
+
+        if not self.ships_placed:
+            self.placement.handle_event(event)
+            if not self.moja.fleet and self.placement.find_unconfirmed() is None:
+                self.zacznij_strzelanie()
+            return
+
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_r:
+            self.przeciwnik.clear_selection()
+            self.ostatnie_pole = None
+            self.wybor.clear()
+            self.start_minuty = pygame.time.get_ticks()
+
+        if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
             if not self.koniec_gry and can_select(
-                self.start_minuty, pygame.time.get_ticks(), LIMIT
+                    self.start_minuty, pygame.time.get_ticks(), LIMIT
             ):
                 self.wybor.handle_event(event)
 
         self.przycisk.handle_event(event)
+
+    def zacznij_strzelanie(self):
+        self.ships_placed = True
+        self.start_gry = pygame.time.get_ticks()
+        self.start_minuty = self.start_gry
 
     def strzel(self):
         if self.koniec_gry:
@@ -96,6 +111,9 @@ class GameScene(Scene):
         ekran.blit(obraz, (x, y))
 
     def draw(self, screen):
+        if not self.ships_placed:
+            self.draw_ustawianie(screen)
+            return
         teraz = pygame.time.get_ticks()
         pozostalo = seconds_left(self.start_minuty, teraz, LIMIT)
         koniec = not can_select(self.start_minuty, teraz, LIMIT)
@@ -136,6 +154,21 @@ class GameScene(Scene):
             screen,
             self.font_opis,
             "R - nowa minuta | Esc - menu",
+            WIDTH // 2,
+            HEIGHT - 42,
+            srodek=True,
+        )
+
+    def draw_ustawianie(self, screen):
+        screen.fill(KOLOR_TLA)
+        self._napis(screen, self.font_tytul, "USTAW STATKI", WIDTH // 2, 12, srodek=True)
+        self.moja.draw(screen, self.font, self.font_opis, "TWOJA PLANSZA")
+        self.przeciwnik.draw(screen, self.font, self.font_opis, "PLANSZA PRZECIWNIKA")
+        self._napis(screen, self.font_tytul, self.placement.text, WIDTH // 2, 640, srodek=True)
+        self._napis(
+            screen,
+            self.font_opis,
+            "Lewy - dodaj | Prawy - usuń | Enter - zatwierdź | Esc - menu",
             WIDTH // 2,
             HEIGHT - 42,
             srodek=True,
