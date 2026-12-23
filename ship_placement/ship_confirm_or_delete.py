@@ -7,10 +7,10 @@ from ship_placement.ship_construction import ship_construction
 
 
 # WARUNEK ZE JESLI COFAMY STATEK TO WRACA ON DO FLOTY, ZAMIANA STATKU NP Z 2 NA 1 ALBO Z 1 NA 2
-def ship_confirm(plansza: Board,x: int, y: int):
-    count1, count2, previous_count = ship_construction(plansza, x,y)
+def ship_confirm(board: Board,x: int, y: int):
+    count1, count2, previous_count = ship_construction(board, x,y)
     count = max(count1, count2)
-    fleet = plansza.fleet
+    fleet = board.fleet
     # jesli sa takie same to nie zmieniamy nic
     if count == previous_count:
         return True
@@ -20,10 +20,10 @@ def ship_confirm(plansza: Board,x: int, y: int):
     if count not in FLEET or count not in available_fleet:
         return False
     available_fleet.remove(count)
-    plansza.fleet[:] = sorted(available_fleet)
-    for ship_x, ship_y in ship_delete(plansza, x, y):
-        plansza.cells[ship_y][ship_x].saved_length = 0
-    plansza.cells[y][x].saved_length = count
+    board.fleet[:] = sorted(available_fleet)
+    for ship_x, ship_y in ship_delete(board, x, y):
+        board.cells[ship_y][ship_x].saved_length = 0
+    board.cells[y][x].saved_length = count
     return True
 
 
