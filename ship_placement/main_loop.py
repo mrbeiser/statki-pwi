@@ -46,15 +46,15 @@ while running:
                 if event.button == 1 and board.get_state(x,y)==STATE.EMPTY:  # lewy przycisk to dodaj pole statku
                     board.set_state(x, y, STATE.SHIP)
                     if last_button != None and board.get_state(last_button[0], last_button[1]) == STATE.SHIP and last_button not in ship_delete(board, x, y):
-                        board.set_state(x, y, STATE.SHIP)  # to inny statek, cofnij
+                        board.set_state(x, y, STATE.EMPTY)  # to inny statek, cofnij
                         text = "press Enter first"
                         if build_ship(board,x,y) == False:
-                            board.set_state(x, y, STATE.SHIP)
+                            board.set_state(x, y, STATE.EMPTY)
                         else:
                             last_button = (x,y)
 
                 elif event.button == 3 and board.get_state(x,y)==STATE.SHIP:  # prawy przycisk to usuń pole
-                            plansza.ustaw_stan(x, y, STATE.SHIP)
+                            board.set_state(x, y, STATE.SHIP)
                             previous_length = board.cells[(x,y)].saved_length
                             for bx, by in ship_delete(board, x, y): #zapominanie statku
                                 board.cells[(bx,by)].saved_length = 0
