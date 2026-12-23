@@ -28,15 +28,15 @@ while running:
             # zatwierdzanie statkow za pomoca enteru
             elif event.key == K_RETURN and last_button != None:
                 x, y=last_button
-                if ship_confirm(plansza, x, y, fleet) == True:
+                if ship_confirm(board, x, y, fleet) == True:
                     text = f"ships remaining: {fleet} "
                 else:
                     text = "you can't construct this ship"
                     # USUWANIE STATKU!!!!
-                    for butto in last_button.ship_delate():
-                        for bx, by in ship_delate(plansza, x, y):
-                            plansza.set_state(bx, by, STATE.EMPTY)
-                            plansza.cells[by][bx].saved_length = 0
+                    for butto in last_button.ship_delete():
+                        for bx, by in ship_delete(board, x, y):
+                            board.set_state(bx, by, STATE.EMPTY)
+                            board.cells[bx][by].saved_length = 0
                 last_button = None
 
         elif event.type == MOUSEBUTTONDOWN:
@@ -45,7 +45,7 @@ while running:
                 y,x=button
                 if event.button == 1 and board.get_state(x,y)==STATE.EMPTY:  # lewy przycisk to dodaj pole statku
                     board.set_state(x, y, STATE.SHIP)
-                    if last_button != None and board.get_state(last_button[0], last_button[1]) == STATE.SHIP and last_button not in ship_delate(board, x, y):
+                    if last_button != None and board.get_state(last_button[0], last_button[1]) == STATE.SHIP and last_button not in ship_delete(board, x, y):
                         board.set_state(x, y, STATE.SHIP)  # to inny statek, cofnij
                         text = "press Enter first"
                         if build_ship(board,x,y) == False:
