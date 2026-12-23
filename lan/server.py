@@ -32,7 +32,7 @@ from globalconfig import (
 
 
 class GameLAN:
-    def __init__(self):
+    def __init__(self) -> None:
         self.player_1: ServerConnection = None
         self.player_2: ServerConnection = None
         self.current_turn: ServerConnection = None  # kto aktualnie strzela
@@ -41,19 +41,23 @@ class GameLAN:
             "player_2": False,
         }  # czy gracz skończył ustawiać statki
 
-    def free_player_slot(self, connection):  # w razie utraty polaczenia - uwolnij slot
+    def free_player_slot(
+        self, connection: ServerConnection
+    ) -> None:  # w razie utraty polaczenia - uwolnij slot
         if connection is self.player_1:
             self.player_1 = None
         elif connection is self.player_2:
             self.player_2 = None
 
-    def get_opponent(self, connection):
+    def get_opponent(self, connection: ServerConnection) -> ServerConnection:
         if connection is self.player_1:
             return self.player_2
         else:
             return self.player_1
 
-    async def handle_message(self, connection, role, inc_message):
+    async def handle_message(
+        self, connection: ServerConnection, role: str, inc_message: str | bytes
+    ) -> None:
         try:
             message = json.loads(inc_message)
             message_type = message["type"]
@@ -123,13 +127,15 @@ class GameLAN:
         )
 
 
-def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
+def get_host_ip() -> (
+    str
+):  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
     ip = socket.gethostbyname(hostname)
     return ip
 
 
-async def handler(connection):
+async def handler(connection: ServerConnection) -> None:
     role = None
     try:
         if game.player_1 is None:  # jesli slot nie jest zajety -> zajmij
@@ -167,7 +173,7 @@ async def handler(connection):
         game.free_player_slot(connection)
 
 
-async def start_server():
+async def start_server() -> None:
 
     async with websockets.serve(handler, LOCAL_IP, PORT, close_timeout=1):
         print("Server running")
