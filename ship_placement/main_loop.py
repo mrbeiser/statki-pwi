@@ -48,7 +48,7 @@ while running:
                     if last_button != None and board.get_state(last_button[0], last_button[1]) == STATE.SHIP and last_button not in ship_delete(board, x, y):
                         board.set_state(x, y, STATE.EMPTY)  # to inny statek, cofnij
                         text = "press Enter first"
-                    if build_ship(board,x,y) == False:
+                    elif build_ship(board,x,y) == False:
                         board.set_state(x, y, STATE.EMPTY)
                     else:
                         last_button = (x,y)
