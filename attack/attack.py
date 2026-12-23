@@ -22,7 +22,7 @@ class ChooseCell:
             cell = self.board.cell_from_mouse(event.pos)
             if cell is None:
                 return
-            row, column = cell
+            column, row = cell
             if self.board.get_state(column, row) in (STATE.HIT, STATE.MISS):
                 self.message = SHOT_WRONG
                 return
@@ -33,7 +33,7 @@ class ChooseCell:
         """Rysuje ramkę wokół wybranego pola."""
         if self.selected_cell is None:
             return
-        row, column = self.selected_cell
+        column, row = self.selected_cell
         cell_size = self.board.cell_size
         rectangle = pygame.Rect(
             self.board.x + column * cell_size,

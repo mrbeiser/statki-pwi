@@ -8,23 +8,23 @@ def get_ship_cells(board: Board, x: int, y: int) -> list[tuple[int, int]]:
     pos_to_check = [(x, y)]
     visited: set[tuple[int, int]] = set()
     while pos_to_check:
-        first_coordinate, second_coordinate = pos_to_check.pop()
-        if (first_coordinate, second_coordinate) in visited or not (
-            0 <= first_coordinate < LENGTH and 0 <= second_coordinate < LENGTH
+        x_coordinate, y_coordinate = pos_to_check.pop()
+        if (x_coordinate, y_coordinate) in visited or not (
+            0 <= x_coordinate < LENGTH and 0 <= y_coordinate < LENGTH
         ):
             continue
-        visited.add((first_coordinate, second_coordinate))
-        if board.get_state(second_coordinate, first_coordinate) not in (
+        visited.add((x_coordinate, y_coordinate))
+        if board.get_state(x_coordinate, y_coordinate) not in (
             STATE.SHIP,
             STATE.HIT,
         ):
             continue
-        ship.append((first_coordinate, second_coordinate))
-        for first_delta, second_delta in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        ship.append((x_coordinate, y_coordinate))
+        for x_delta, y_delta in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             pos_to_check.append(
                 (
-                    first_coordinate + first_delta,
-                    second_coordinate + second_delta,
+                    x_coordinate + x_delta,
+                    y_coordinate + y_delta,
                 )
             )
     return ship

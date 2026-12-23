@@ -22,8 +22,8 @@ def ship_confirm(board: Board, x: int, y: int) -> bool:
     available_fleet.remove(count)
     board.fleet[:] = sorted(available_fleet)
     for ship_x, ship_y in ship_delete(board, x, y):
-        board.cells[ship_y][ship_x].saved_length = 0
-    board.cells[y][x].saved_length = count
+        board.cells[ship_x][ship_y].saved_length = 0
+    board.cells[x][y].saved_length = count
     return True
 
 

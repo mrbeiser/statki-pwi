@@ -10,7 +10,7 @@ class Board:
         self.cell_size = CELL_SIZE
         self.show_ships = show_ships
         self.cells = [
-            [Cell(column, row) for column in range(LENGTH)] for row in range(LENGTH)
+            [Cell(column, row) for row in range(LENGTH)] for column in range(LENGTH)
         ]
         self.selected: set[tuple[int, int]] = set()
         self.fleet = FLEET
@@ -25,7 +25,7 @@ class Board:
 
     def set_state(self, x: int, y: int, state: STATE) -> None:
         self.cells[x][y].change_state(state)
-        self.selected.discard((y, x))
+        self.selected.discard((x, y))
 
     def get_state(self, x: int, y: int) -> STATE:
         cell = self.cells[x][y]

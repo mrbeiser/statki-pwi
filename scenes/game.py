@@ -72,17 +72,17 @@ class GameScene(Scene):
             return
         pole = self.wybor.confirm()
         if pole is None:
-            self.wybor.komunikat = "Najpierw wybierz pole!"
+            self.wybor.message = "Najpierw wybierz pole!"
             return
 
         wiersz, kolumna = pole
         komunikat = shot(self.przeciwnik, wiersz, kolumna)
-        self.wybor.komunikat = komunikat
+        self.wybor.message = komunikat
         self.ostatnie_pole = pole
         print("Strzał:", cell_name(pole), "->", komunikat)
 
         if komunikat == SHOT_KILL and are_all_sunk(self.przeciwnik):
-            self.wybor.komunikat = "Wygrana! Wszystkie statki zatopione!"
+            self.wybor.message = "Wygrana! Wszystkie statki zatopione!"
             self.koniec_gry = True
         elif not is_still_shooting(komunikat):
             pass  # tutaj tura przeciwnika (lan.client / bot)
@@ -119,8 +119,8 @@ class GameScene(Scene):
         self.wybor.draw(screen)
         self.przycisk.draw(screen)
 
-        if self.wybor.komunikat:
-            self._napis(screen, self.font_tytul, self.wybor.komunikat,
+        if self.wybor.message:
+            self._napis(screen, self.font_tytul, self.wybor.message,
                         WIDTH // 2, 640, srodek=True)
 
         if koniec:
