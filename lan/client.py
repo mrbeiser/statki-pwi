@@ -28,7 +28,7 @@ async def take_input() -> (
     return {"message": message}
 
 
-async def connect_to_host():  # nawiąż połączenie z hostem
+async def connect_to_host() -> None:  # nawiąż połączenie z hostem
     async with websockets.connect(URI) as connection:
         try:
             reply = await connection.recv()
@@ -44,7 +44,7 @@ async def connect_to_host():  # nawiąż połączenie z hostem
 
 async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przyszłości należy dodać ustawianie statków, strzały itp.
     connection: ClientConnection,
-):
+) -> None:
     # trzeba będzie przemyśleć co chcemy zrobić z ustawieniem statków - pewnie trzeba będzie je przesyłać w raz
     # z komunikatem ready, na ten moment po prostu przesyłam pustą wiadomość
     message = ""
@@ -64,7 +64,7 @@ async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przy
 
 async def send_message(
     payload_type: MessageType, message: dict, connection: ClientConnection
-):
+) -> None:
     await connection.send(
         json.dumps(
             {"type": payload_type, "response": message},
