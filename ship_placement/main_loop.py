@@ -3,6 +3,12 @@ from surfaces import board
 from surfaces.board import Board
 from ship_placement.ship_build import build_ship
 from ship_placement.ship_confirm_or_delete import ship_confirm, ship_delete
+import pygame
+from pygame.locals import QUIT, K_RETURN, K_ESCAPE, KEYDOWN, MOUSEBUTTONDOWN
+
+text=""
+pygame.init()
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
 
 def napis():
     tex = font.render(text, True, (0, 0, 0))
@@ -21,7 +27,7 @@ while running:
                 running = False
             # zatwierdzanie statkow za pomoca enteru
             elif event.key == K_RETURN and last_button != None:
-                y, x=last_button
+                x, y=last_button
                 if ship_confirm(plansza, x, y, fleet) == True:
                     text = f"ships remaining: {fleet} "
                 else:
@@ -49,7 +55,7 @@ while running:
 
                 elif event.button == 3 and board.get_state(x,y)==STATE.SHIP:  # prawy przycisk to usuń pole
                             plansza.ustaw_stan(x, y, STATE.SHIP)
-                            previous_length = board.cells[x,y)].saved_length
+                            previous_length = board.cells[(x,y)].saved_length
                             for bx, by in ship_delete(board, x, y): #zapominanie statku
                                 board.cells[(bx,by)].saved_length = 0
                             board.set_state(x,y,STATE.EMPTY)# pamietamy o usuwaniu tez zaznaczonego przed chwila
