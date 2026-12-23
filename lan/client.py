@@ -19,16 +19,16 @@ from globalconfig import CONNECTION_SUCCESS, HOST_IP, PORT, MessageType
 URI = f"ws://{HOST_IP}:{PORT}"
 
 
-async def take_input() -> (
-    dict
-):  # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
+async def take_input() -> dict[
+    str, str
+]:  # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
     message = input(
         "Wpisz wiadomosc "
     )  # więc na ten moment będzie można wpisywać byle co, a kod zwraca trafiony
     return {"message": message}
 
 
-async def connect_to_host():  # nawiąż połączenie z hostem
+async def connect_to_host() -> None:  # nawiąż połączenie z hostem
     async with websockets.connect(URI) as connection:
         try:
             reply = await connection.recv()
@@ -44,7 +44,7 @@ async def connect_to_host():  # nawiąż połączenie z hostem
 
 async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przyszłości należy dodać ustawianie statków, strzały itp.
     connection: ClientConnection,
-):
+) -> None:
     # trzeba będzie przemyśleć co chcemy zrobić z ustawieniem statków - pewnie trzeba będzie je przesyłać w raz
     # z komunikatem ready, na ten moment po prostu przesyłam pustą wiadomość
     message = ""
@@ -63,8 +63,10 @@ async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przy
 
 
 async def send_message(
-    payload_type: MessageType, message: dict, connection: ClientConnection
-):
+    payload_type: MessageType,
+    message: str | dict[str, str],
+    connection: ClientConnection,
+) -> None:
     await connection.send(
         json.dumps(
             {"type": payload_type, "response": message},

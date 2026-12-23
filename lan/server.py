@@ -32,28 +32,32 @@ from globalconfig import (
 
 
 class GameLAN:
-    def __init__(self):
-        self.player_1: ServerConnection = None
-        self.player_2: ServerConnection = None
-        self.current_turn: ServerConnection = None  # kto aktualnie strzela
-        self.is_ready: dict = {
+    def __init__(self) -> None:
+        self.player_1: ServerConnection | None = None
+        self.player_2: ServerConnection | None = None
+        self.current_turn: ServerConnection | None = None  # kto aktualnie strzela
+        self.is_ready: dict[str, bool] = {
             "player_1": False,
             "player_2": False,
         }  # czy gracz skończył ustawiać statki
 
-    def free_player_slot(self, connection):  # w razie utraty polaczenia - uwolnij slot
+    def free_player_slot(
+        self, connection: ServerConnection
+    ) -> None:  # w razie utraty polaczenia - uwolnij slot
         if connection is self.player_1:
             self.player_1 = None
         elif connection is self.player_2:
             self.player_2 = None
 
-    def get_opponent(self, connection):
+    def get_opponent(self, connection: ServerConnection) -> ServerConnection | None:
         if connection is self.player_1:
             return self.player_2
         else:
             return self.player_1
 
-    async def handle_message(self, connection, role, inc_message):
+    async def handle_message(
+        self, connection: ServerConnection, role: str, inc_message: str | bytes
+    ) -> None:
         try:
             message = json.loads(inc_message)
             message_type = message["type"]
@@ -96,8 +100,8 @@ class GameLAN:
                 str  # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
             )
             if state is STATE.SHIP:
-                czy_zatopil = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
-                if czy_zatopil:
+                ship_sunk = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
+                if ship_sunk:
                     response = SHOT_KILL
                 else:
                     response = SHOT_HIT
@@ -116,21 +120,23 @@ class GameLAN:
         out_message = self.prep_message(MessageType.SHOT_RESULT, role, response)
         await connection.send(out_message)
 
-    def prep_message(self, payload_type: MessageType, role: str, response: str):
+    def prep_message(self, payload_type: MessageType, role: str, response: str) -> str:
         return json.dumps(
             {"type": payload_type, "role": role, "response": response},
             ensure_ascii=False,
         )
 
 
-def get_host_ip():  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
+def get_host_ip() -> (
+    str
+):  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
     hostname = socket.gethostname()
     ip = socket.gethostbyname(hostname)
     return ip
 
 
-async def handler(connection):
-    role = None
+async def handler(connection: ServerConnection) -> None:
+    role: str | None = None
     try:
         if game.player_1 is None:  # jesli slot nie jest zajety -> zajmij
             game.player_1 = connection
@@ -167,7 +173,7 @@ async def handler(connection):
         game.free_player_slot(connection)
 
 
-async def start_server():
+async def start_server() -> None:
 
     async with websockets.serve(handler, LOCAL_IP, PORT, close_timeout=1):
         print("Server running")
