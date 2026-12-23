@@ -1,9 +1,9 @@
 from globalconfig import STATE
-from surfaces.plansza import *
+from surfaces.board import *
 
 
 # funkcja majaca za zadanie zliczenie dlugosci statku, pomocna tez przy odejmowaniu dlugosci
-def ship_construction(plansza: Plansza, x0: int, y0: int):
+def ship_construction(plansza: Board, x0: int, y0: int):
     x = x0
     y = y0
     x_length = 1

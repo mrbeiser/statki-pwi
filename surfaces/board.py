@@ -2,7 +2,7 @@ import pygame
 from globalconfig import LENGTH, Field, STATE, CELL_SIZE, FLEET
 
 
-class Plansza:
+class Board:
     def __init__(self, x, y, rozmiar_pola=CELL_SIZE, pokazuj_statki=True):
         self.x = x
         self.y = y

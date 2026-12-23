@@ -2,7 +2,7 @@ import pygame
 
 from scenes.scene import Scene
 from globalconfig import WIDTH, HEIGHT, STATE, SHOT_KILL
-from surfaces.plansza import Plansza
+from surfaces.board import Board
 from wybor_pol.czas_gry import (
     czas_rozgrywki,
     czy_mozna_zaznaczac,
@@ -11,7 +11,7 @@ from wybor_pol.czas_gry import (
 )
 from wybor_pol.uklad_plansz import pozycje_plansz
 from wybor_pol.wybieranie_pol import nazwa_pola
-from attack.attack import ChooseField
+from attack.attack import ChooseCell
 from attack.confirm_button import create_confirm_button
 from attack.shot import shot, is_still_shooting, are_all_sunk
 
@@ -29,14 +29,14 @@ class GameScene(Scene):
         self.font_zegar = pygame.font.Font(None, 27)
         self.font_tytul = pygame.font.Font(None, 36)
 
-        self.moja = Plansza(lewa_x, start_y, pokazuj_statki=True)
-        self.przeciwnik = Plansza(prawa_x, start_y, pokazuj_statki=False)
+        self.moja = Board(lewa_x, start_y, pokazuj_statki=True)
+        self.przeciwnik = Board(prawa_x, start_y, pokazuj_statki=False)
         self.start_gry = pygame.time.get_ticks()
         self.start_minuty = self.start_gry
         self.ostatnie_pole = None
         self.koniec_gry = False
 
-        self.wybor = ChooseField(self.przeciwnik)
+        self.wybor = ChooseCell(self.przeciwnik)
         self.przycisk = create_confirm_button(self.strzel)
 
         # TYMCZASOWO do testów – usunąć, gdy będzie ustawianie statków

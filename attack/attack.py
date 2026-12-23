@@ -2,16 +2,16 @@
 import pygame
 
 from globalconfig import SHOT_WRONG, STATE
-from surfaces.plansza import Plansza
+from surfaces.board import Board
 
 
-class ChooseField:
+class ChooseCell:
     """Pozwala wybrać jedno pole na planszy przeciwnika i je potwierdzić."""
 
     border_color = (200, 40, 40)
     border_width = 3
 
-    def __init__(self, board: Plansza) -> None:
+    def __init__(self, board: Board) -> None:
         self.board = board  # plansza przeciwnika (obiekt Plansza)
         self.picked_field = None  # (wiersz, kolumna) albo None
         self.message = ""  # tekst do wyświetlenia graczowi

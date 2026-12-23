@@ -1,8 +1,8 @@
 from globalconfig import LENGTH, SHOT_HIT, SHOT_KILL, SHOT_MISS, SHOT_WRONG, STATE
-from surfaces.plansza import Plansza
+from surfaces.board import Board
 
 
-def get_ship_fields(plansza: Plansza, x: int, y: int) -> list[(int, int)]:
+def get_ship_fields(plansza: Board, x: int, y: int) -> list[(int, int)]:
     """Zwraca listę pól (wiersz, kolumna) statku, do którego należy to pole."""
     ship = []
     pos_to_check = [(x, y)]
@@ -20,7 +20,7 @@ def get_ship_fields(plansza: Plansza, x: int, y: int) -> list[(int, int)]:
     return ship
 
 
-def shot(board: Plansza, x: int, y: int) -> STATE:
+def shot(board: Board, x: int, y: int) -> STATE:
     """Zmienia stan pola na planszy i zwraca komunikat z globalconfig."""
     stan = board.pobierz_stan(x, y)
     if stan in (STATE.HIT, STATE.MISS):
