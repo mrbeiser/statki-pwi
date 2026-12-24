@@ -7,7 +7,6 @@ import pygame
 from pathlib import Path
 import sys
 
-# Przy odpalaniu pliku bezpośrednio z VS Code dodajemy główny folder gry
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 

@@ -1,4 +1,5 @@
 # System działania powiadomień
+# Jak coś trochę wspomagałem się z ai przy niektórych rzeczach typu wygląd i błędy XD
 
 # Aby gdzieś wyświetlać powiadomienie trzeba zaimportować
 # from notifications.notification import Notification
@@ -24,6 +25,8 @@ class Notification:
         # Czcionki od tytułu i treści
         self.title_font = pygame.font.SysFont(config.NOTIFICATION_FONT, config.NOTIFICATION_TITLE_SIZE, bold=True)
         self.message_font = pygame.font.SysFont(config.NOTIFICATION_FONT, config.NOTIFICATION_MESSAGE_SIZE)
+        self.title_font.align = pygame.FONT_CENTER
+        self.message_font.align = pygame.FONT_CENTER
 
         # Wielkość i pozycja okienka
         self.width = config.NOTIFICATION_WIDTH
@@ -40,6 +43,7 @@ class Notification:
         self.title = title
         self.message = message
         self.duration = duration
+        self.prepare_window()
 
         self.elapsed_time = 0
         self.y = -self.height
@@ -77,24 +81,47 @@ class Notification:
             self.active = False
             self.y = -self.height
 
+    def prepare_window(self):
+        color = config.NOTIFICATION_COLORS[self.notification_type]
+        text_color = config.NOTIFICATION_TEXT_COLOR
+        max_width = self.width - 2 * config.NOTIFICATION_PADDING_X
+
+        title = self.title_font.render(self.title, True, text_color, wraplength=max_width)
+        message = self.message_font.render(self.message, True, text_color, wraplength=max_width)
+
+        gap = config.NOTIFICATION_TEXT_GAP
+        text_height = title.get_height() + gap + message.get_height()
+        height = max(config.NOTIFICATION_HEIGHT, text_height + 2 * config.NOTIFICATION_PADDING_Y)
+        self.height = height + config.NOTIFICATION_SHADOW
+        self.window = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+
+        rect = pygame.Rect(0, 0, self.width, height)
+        radius = config.NOTIFICATION_BORDER_RADIUS
+        shadow = rect.move(0, config.NOTIFICATION_SHADOW)
+        pygame.draw.rect(self.window, config.NOTIFICATION_SHADOW_COLOR, shadow, border_radius=radius)
+        pygame.draw.rect(self.window, color, rect, border_radius=radius)
+        pygame.draw.rect(self.window, config.NOTIFICATION_BORDER_COLOR, rect,
+                         width=config.NOTIFICATION_BORDER_WIDTH, border_radius=radius)
+
+        x = rect.centerx
+        top = (height - text_height) // 2
+        self.window.blit(title, title.get_rect(midtop=(x, top)))
+        self.window.blit(message, message.get_rect(midbottom=(x, top + text_height)))
+
+        # Separacja tytułu od treści, ta linia z gwiazdką 
+        y = top + title.get_height() + gap // 2
+        line_color = pygame.Color(color).lerp(text_color, 0.45)
+        length = self.width // 3
+        pygame.draw.line(self.window, line_color, (x - length, y), (x - 12, y))
+        pygame.draw.line(self.window, line_color, (x + 12, y), (x + length, y))
+        pygame.draw.polygon(self.window, text_color, [
+            (x, y - 5), (x + 2, y - 2), (x + 6, y), (x + 2, y + 2),
+            (x, y + 5), (x - 2, y + 2), (x - 6, y), (x - 2, y - 2)
+        ])
+
     def draw(self, screen):
         if not self.active:
             return
 
         x = (screen.get_width() - self.width) // 2
-        y = int(self.y)
-
-        color = config.NOTIFICATION_COLORS[self.notification_type]
-
-        rect = pygame.Rect(x, y, self.width, self.height)
-
-        pygame.draw.rect(screen, color, rect, border_radius=config.NOTIFICATION_BORDER_RADIUS)
-
-        pygame.draw.rect(screen, config.NOTIFICATION_BORDER_COLOR, rect,
-                         width=config.NOTIFICATION_BORDER_WIDTH, border_radius=config.NOTIFICATION_BORDER_RADIUS)
-
-        title_surface = self.title_font.render(self.title, True, config.NOTIFICATION_TEXT_COLOR)
-        screen.blit(title_surface, (x + 20, y + 15))
-
-        message_surface = self.message_font.render(self.message, True, config.NOTIFICATION_TEXT_COLOR)
-        screen.blit(message_surface, (x + 20, y + 48))
+        screen.blit(self.window, (x, round(self.y)))
