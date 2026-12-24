@@ -1,9 +1,18 @@
 # Środowisko do testowania powiadomień typu Toast czy jakoś tak XD
 
-# Odpalając ten test, klikajcie 1 , 2 , 3 wtedy pojawiają się róne typy powiadomień
+# python -m notifications.test
+# Odpalając ten test, klikajcie 1 , 2 , 3 wtedy pojawiają się różne typy powiadomień
 
 import pygame
-from notification import Notification, NotificationType
+from pathlib import Path
+import sys
+
+# Przy odpalaniu pliku bezpośrednio z VS Code dodajemy główny folder gry
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from notifications.notification import Notification
+from globalconfig import NotificationType
 
 pygame.init()
 
