@@ -1,18 +1,6 @@
-# System działania powiadomień
-# Jak coś trochę wspomagałem się z ai przy niektórych rzeczach typu wygląd i błędy XD
-
-# Aby gdzieś wyświetlać powiadomienie trzeba zaimportować
-# from notifications.notification import Notification
-# from globalconfig import NotificationType
-# Wtedy tworzymy sobie notification = Notification()
-# Przykladowe powiadomienie :
-# notification.show(
-#                     NotificationType.SUCCESS,
-#                     "Sukces!",
-#                     "Statek został ustawiony."
-#                 )
 import pygame
 import globalconfig as config
+
 
 class Notification:
     def __init__(self):
@@ -22,13 +10,11 @@ class Notification:
         self.title = ""
         self.message = ""
 
-        # Czcionki od tytułu i treści
         self.title_font = pygame.font.SysFont(config.NOTIFICATION_FONT, config.NOTIFICATION_TITLE_SIZE, bold=True)
         self.message_font = pygame.font.SysFont(config.NOTIFICATION_FONT, config.NOTIFICATION_MESSAGE_SIZE)
         self.title_font.align = pygame.FONT_CENTER
         self.message_font.align = pygame.FONT_CENTER
 
-        # Wielkość i pozycja okienka
         self.width = config.NOTIFICATION_WIDTH
         self.height = config.NOTIFICATION_HEIGHT
         self.y = -self.height
@@ -37,6 +23,16 @@ class Notification:
         self.duration = config.NOTIFICATION_DURATION
         self.elapsed_time = 0
         self.animation_duration = config.NOTIFICATION_ANIMATION_DURATION
+
+    # W scenach np. self.notify.warning("Zaczekaj", "Najpierw wybierz pole!")
+    def success(self, title, message, duration=config.NOTIFICATION_DURATION):
+        self.show(config.NotificationType.SUCCESS, title, message, duration)
+
+    def warning(self, title, message, duration=config.NOTIFICATION_DURATION):
+        self.show(config.NotificationType.WARNING, title, message, duration)
+
+    def error(self, title, message, duration=config.NOTIFICATION_DURATION):
+        self.show(config.NotificationType.ERROR, title, message, duration)
 
     def show(self, notification_type, title, message, duration=config.NOTIFICATION_DURATION):
         self.notification_type = notification_type
@@ -76,7 +72,6 @@ class Notification:
 
             self.y = self.target_y - (self.target_y + self.height) * ease
 
-        # Koniec powiadomienia
         else:
             self.active = False
             self.y = -self.height
@@ -108,7 +103,7 @@ class Notification:
         self.window.blit(title, title.get_rect(midtop=(x, top)))
         self.window.blit(message, message.get_rect(midbottom=(x, top + text_height)))
 
-        # Separacja tytułu od treści, ta linia z gwiazdką 
+        # Kreska z gwiazdką między tytułem a treścią
         y = top + title.get_height() + gap // 2
         line_color = pygame.Color(color).lerp(text_color, 0.45)
         length = self.width // 3

@@ -1,7 +1,5 @@
-# Środowisko do testowania powiadomień typu Toast czy jakoś tak XD
-
 # python -m notifications.test
-# Odpalając ten test, klikajcie 1 , 2 , 3 wtedy pojawiają się różne typy powiadomień
+# Kliknij 1, 2 lub 3, żeby sprawdzić powiadomienia.
 
 import pygame
 from pathlib import Path
@@ -11,7 +9,6 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from notifications.notification import Notification
-from globalconfig import NotificationType
 
 pygame.init()
 
@@ -32,25 +29,13 @@ while running:
 
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_1:
-                notification.show(
-                    NotificationType.SUCCESS,
-                    "Sukces!",
-                    "Statek został ustawiony."
-                )
+                notification.success("Sukces!", "Statek został ustawiony.")
 
             elif event.key == pygame.K_2:
-                notification.show(
-                    NotificationType.WARNING,
-                    "Uwaga!",
-                    "Pozostało 10 sekund na ruch."
-                )
+                notification.warning("Uwaga!", "Pozostało 10 sekund na ruch.")
 
             elif event.key == pygame.K_3:
-                notification.show(
-                    NotificationType.ERROR,
-                    "Błąd!",
-                    "Statki nie mogą się stykać."
-                )
+                notification.error("Błąd!", "Statki nie mogą się stykać.")
 
     screen.fill((255, 192, 203))
 

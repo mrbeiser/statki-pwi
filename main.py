@@ -1,10 +1,13 @@
 import pygame
-from globalconfig import *
+from globalconfig import WIDTH, HEIGHT
+from notifications.notification import Notification
+
 
 class SceneManager:
     def __init__(self):
         self.scene = None
         self.running = True
+        self.notification = Notification()
 
     def change(self, new_scene):
         self.scene = new_scene
@@ -14,7 +17,7 @@ class SceneManager:
 
 
 pygame.init()
-screen = pygame.display.set_mode((WIDTH,HEIGHT))
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Statki")
 clock = pygame.time.Clock()
 
@@ -30,6 +33,10 @@ while manager.running:
         manager.scene.handle_event(event)
 
     manager.scene.update(dt)
+    manager.notification.update(dt)
+
     manager.scene.draw(screen)
+    manager.notification.draw(screen)
     pygame.display.flip()
+
 pygame.quit()

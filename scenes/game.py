@@ -1,7 +1,7 @@
 import pygame
 
 from scenes.scene import Scene
-from globalconfig import WIDTH, HEIGHT, STATE, SHOT_KILL
+from globalconfig import WIDTH, HEIGHT, STATE, SHOT_KILL, SHOT_MISS, SHOT_HIT, SHOT_WRONG
 from surfaces.board import Board
 from select_cell.czas_gry import (
     game_time,
@@ -62,6 +62,9 @@ class GameScene(Scene):
                 self.start_minuty, pygame.time.get_ticks(), LIMIT
             ):
                 self.wybor.handle_event(event)
+                if self.wybor.message == SHOT_WRONG:
+                    self.notify.error("Błąd!", SHOT_WRONG)
+                    self.wybor.clear()
 
         self.przycisk.handle_event(event)
 
@@ -72,20 +75,25 @@ class GameScene(Scene):
             return
         pole = self.wybor.confirm()
         if pole is None:
-            self.wybor.message = "Najpierw wybierz pole!"
+            self.notify.warning("Zaczekaj", "Najpierw wybierz pole!")
             return
 
         wiersz, kolumna = pole
         komunikat = shot(self.przeciwnik, wiersz, kolumna)
-        self.wybor.message = komunikat
+        if komunikat == SHOT_KILL and are_all_sunk(self.przeciwnik):
+            self.notify.success("WYGRANA!", "Wszystkie statki zatopione!")
+            self.koniec_gry = True
+        elif komunikat == SHOT_HIT:
+            self.notify.success("Trafiony!", "Trafiłeś w statek przeciwnika!")
+
+        elif komunikat == SHOT_KILL:
+            self.notify.success("Zatopiony!", "Zatopiłeś statek przeciwnika!")
+
+        elif komunikat == SHOT_MISS:
+            self.notify.warning("Pudło!", "Nie trafiłeś w statek.")
         self.ostatnie_pole = pole
         print("Strzał:", cell_name(pole), "->", komunikat)
 
-        if komunikat == SHOT_KILL and are_all_sunk(self.przeciwnik):
-            self.wybor.message = "Wygrana! Wszystkie statki zatopione!"
-            self.koniec_gry = True
-        elif not is_still_shooting(komunikat):
-            pass  # tutaj tura przeciwnika (lan.client / bot)
 
     def _napis(self, ekran, font, tekst, x, y, srodek=False, prawo=False):
         obraz = font.render(tekst, True, KOLOR_TEKSTU)
