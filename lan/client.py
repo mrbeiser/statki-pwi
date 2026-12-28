@@ -14,9 +14,9 @@ import json
 import websockets
 from websockets.asyncio.client import ClientConnection
 
-from globalconfig import CONNECTION_SUCCESS, HOST_IP, PORT, MessageType
+from globalconfig import CONNECTION_SUCCESS, PORT, MessageType
 
-URI = f"ws://{HOST_IP}:{PORT}"
+
 
 
 async def take_input() -> dict[
@@ -28,7 +28,7 @@ async def take_input() -> dict[
     return {"message": message}
 
 
-async def connect_to_host() -> None:  # nawiąż połączenie z hostem
+async def connect_to_host(URI) -> None:  # nawiąż połączenie z hostem
     async with websockets.connect(URI) as connection:
         try:
             reply = await connection.recv()
@@ -74,10 +74,7 @@ async def send_message(
         )
     )  # konwertuje dict na json, dzięki czemu można przesłać wiadomość (connection obsługuje tylko string lub suche bajty)
 
-
-try:
-    asyncio.run(connect_to_host())
-except (
-    KeyboardInterrupt
-):  # dodane na potrzeby testów, by nie było brzydkiego tracebacku
-    print("\nClient terminated")
+def start_client(ip: str)->None:
+    URI = f"ws://{ip}:{PORT}"
+    asyncio.run(connect_to_host(URI))
+    return
