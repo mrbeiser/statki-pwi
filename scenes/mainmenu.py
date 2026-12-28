@@ -8,12 +8,12 @@ class MainMenu(Scene):
     def __init__(self, manager):
         super().__init__(manager)
         from scenes.settings import SettingsMenu
-        from scenes.lantest import LanTest
+        from scenes.lan_menu import LanMenu
         from scenes.game import GameScene
         buttonpos = WIDTH / 6
         padd = WIDTH/15
         self.buttons = [
-            Button(buttonpos, (HEIGHT / 2 - HEIGHT/5/2), (WIDTH/5), (HEIGHT / 5), "blue", "Lan", lambda: manager.change(LanTest(manager))),
+            Button(buttonpos, (HEIGHT / 2 - HEIGHT/5/2), (WIDTH/5), (HEIGHT / 5), "blue", "Lan", lambda: manager.change(LanMenu(manager))),
             Button(buttonpos, (HEIGHT / 2 - HEIGHT/5 - HEIGHT/8), (WIDTH/5), (HEIGHT / 5), "blue", "Gra", lambda: manager.change(GameScene(manager))),
             Button((2*buttonpos+padd), (HEIGHT / 2 - HEIGHT / 5 / 2), (WIDTH / 5), (HEIGHT / 5), "blue", "Bot",
                    lambda: manager.change(GameScene(manager))),
