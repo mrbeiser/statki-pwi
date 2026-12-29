@@ -13,7 +13,7 @@ class Board:
             [Cell(column, row) for row in range(LENGTH)] for column in range(LENGTH)
         ]
         self.selected: set[tuple[int, int]] = set()
-        self.fleet = FLEET
+        self.fleet = list(FLEET)
 
     def cell_from_mouse(self, position: tuple[int, int]) -> tuple[int, int] | None:
         x, y = position
