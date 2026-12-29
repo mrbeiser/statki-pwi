@@ -1,6 +1,7 @@
 import asyncio
 from functools import partial
 import json
+import random
 import socket
 
 import websockets
@@ -14,6 +15,7 @@ from globalconfig import (
     GAME_SHOT_NOT_ALLOWED,
     LOCAL_IP,
     PORT,
+    READY_GAME_STARTED,
     SHOT_HIT,
     SHOT_KILL,
     SHOT_MISS,
@@ -21,6 +23,7 @@ from globalconfig import (
     STATE,
     MessageType,
 )
+from lan.fleet import Fleet, validate_fleet
 
 
 class GameLAN:
@@ -32,6 +35,8 @@ class GameLAN:
             "player_1": False,
             "player_2": False,
         }  # czy gracz skończył ustawiać statki
+        self.fleets: dict[str, Fleet] = {}
+        self.game_started = False
 
     def free_player_slot(
         self, connection: ServerConnection
@@ -73,7 +78,32 @@ class GameLAN:
             await connection.send(out_message)
             return
         if message_type == MessageType.READY:
-            self.is_ready[role] = True
+            response = message.get("response")
+            ships = response.get("ships") if isinstance(response, dict) else None
+            validated_fleet = validate_fleet(ships)
+            if isinstance(validated_fleet, str):
+                reason = validated_fleet
+            elif self.game_started:
+                reason = READY_GAME_STARTED
+            else:
+                # Zastępujemy flotę dopiero po walidacji, więc błąd nie zmienia stanu.
+                self.fleets[role] = validated_fleet
+                self.is_ready[role] = True
+                reason = None
+            await connection.send(
+                self.prep_message(
+                    MessageType.READY_RESULT,
+                    role,
+                    {"accepted": reason is None, "reason": reason},
+                )
+            )
+            if (
+                reason is None
+                and all(self.is_ready.values())
+                and not self.game_started
+            ):
+                self.current_turn = random.choice((self.player_1, self.player_2))
+                self.game_started = True
             return
         elif message_type == MessageType.SHOT:
             if not self.is_ready["player_1"] or not self.is_ready["player_2"]:
@@ -112,7 +142,9 @@ class GameLAN:
         out_message = self.prep_message(MessageType.SHOT_RESULT, role, response)
         await connection.send(out_message)
 
-    def prep_message(self, payload_type: MessageType, role: str, response: str) -> str:
+    def prep_message(
+        self, payload_type: MessageType, role: str, response: str | dict
+    ) -> str:
         return json.dumps(
             {"type": payload_type, "role": role, "response": response},
             ensure_ascii=False,
@@ -139,10 +171,6 @@ async def handler(game: GameLAN, connection: ServerConnection) -> None:
         elif game.player_2 is None:
             game.player_2 = connection
             role = "player_2"
-            game.current_turn = (
-                game.player_1
-            )  # skoro wszyscy się połączyli - ustawmy kto zaczyna
-
         else:
             await connection.send(
                 GAME_FULL
