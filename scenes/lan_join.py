@@ -67,8 +67,9 @@ class LanJoin(Scene):
             target=start_client, args=(address,), daemon=True
         )
         self.client_thread.start()
-        self.status = f"Próba połączenia z {address}..."
-        self.status_color = "white"
+        self.manager.change(
+            LanConnection(self.manager, address, self.client_thread, self)
+        )
 
     def draw(self, screen):
         screen.fill("black")
@@ -92,3 +93,35 @@ class LanJoin(Scene):
                     center=(WIDTH // 2, self.connect_button.rect.bottom + 35)
                 ),
             )
+
+
+class LanConnection(Scene):
+    def __init__(self, manager, address, client_thread, join_scene):
+        super().__init__(manager)
+        self.font = pygame.font.Font(None, 40)
+        self.note_font = pygame.font.Font(None, 30)
+        self.address = address
+        self.client_thread = client_thread
+        self.join_scene = join_scene
+        self.address_box = pygame.Rect(WIDTH // 2 - 250, HEIGHT // 2 - 50, 500, 56)
+
+    def handle_event(self, event):
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            self.manager.change(self.join_scene)
+
+    def draw(self, screen):
+        screen.fill("black")
+        title = self.font.render("Próba połączenia z:", True, "white")
+        screen.blit(title, title.get_rect(center=(WIDTH // 2, self.address_box.top - 30)))
+        pygame.draw.rect(screen, "white", self.address_box, 2)
+
+        address = self.font.render(self.address, True, "white")
+        screen.blit(address, address.get_rect(center=self.address_box.center))
+
+        note = self.note_font.render(
+            "Status połączenia pojawi się tutaj.", True, "white"
+        )
+        screen.blit(note, note.get_rect(center=(WIDTH // 2, self.address_box.bottom + 40)))
+
+        back_hint = self.note_font.render("Esc - wróć", True, "white")
+        screen.blit(back_hint, back_hint.get_rect(center=(WIDTH // 2, HEIGHT - 50)))
