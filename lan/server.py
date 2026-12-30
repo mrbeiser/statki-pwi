@@ -11,8 +11,10 @@ from globalconfig import (
     BAD_MESSAGE,
     CONNECTION_SUCCESS,
     GAME_FULL,
+    GAME_ALREADY_OVER,
     GAME_NOT_READY,
     GAME_SHOT_NOT_ALLOWED,
+    LENGTH,
     LOCAL_IP,
     PORT,
     READY_GAME_STARTED,
@@ -20,7 +22,6 @@ from globalconfig import (
     SHOT_KILL,
     SHOT_MISS,
     SHOT_WRONG,
-    STATE,
     MessageType,
 )
 from lan.fleet import Fleet, validate_fleet
@@ -36,7 +37,16 @@ class GameLAN:
             "player_2": False,
         }  # czy gracz skończył ustawiać statki
         self.fleets: dict[str, Fleet] = {}
+        self.shots: dict[str, set[tuple[int, int]]] = {
+            "player_1": set(),
+            "player_2": set(),
+        }
+        self.hits: dict[str, set[tuple[int, int]]] = {
+            "player_1": set(),
+            "player_2": set(),
+        }
         self.game_started = False
+        self.game_over = False
 
     def free_player_slot(
         self, connection: ServerConnection
@@ -101,46 +111,143 @@ class GameLAN:
                 reason is None
                 and all(self.is_ready.values())
                 and not self.game_started
+                and self.player_1 is not None
+                and self.player_2 is not None
             ):
                 self.current_turn = random.choice((self.player_1, self.player_2))
                 self.game_started = True
+                for player_role, player in (
+                    ("player_1", self.player_1),
+                    ("player_2", self.player_2),
+                ):
+                    if player is None:
+                        continue
+                    await player.send(
+                        self.prep_message(
+                            MessageType.GAME_STARTED,
+                            player_role,
+                            {"your_turn": player is self.current_turn},
+                        )
+                    )
             return
         elif message_type == MessageType.SHOT:
-            if not self.is_ready["player_1"] or not self.is_ready["player_2"]:
-                out_message = self.prep_message(MessageType.ERROR, role, GAME_NOT_READY)
-                await connection.send(out_message)
-                return
-            if self.current_turn is not connection:
-                out_message = self.prep_message(
-                    MessageType.ERROR, role, GAME_SHOT_NOT_ALLOWED
-                )
-                await connection.send(out_message)
-                return
-
-            state = STATE.SHIP  # aktualnie hardcoduję to, gdy powstanie logika gry po prostu trzeba będzie sprawdzić co się dzieje na planszy
-            response: (
-                str  # tu trzymamy informację o tym co się stało (trafienie, pudło itd.)
-            )
-            if state is STATE.SHIP:
-                ship_sunk = False  # w przyszłości należy sprawdzić co się faktycznie stało - na ten moment hardcoduję to na False dopóki nie mamy funkcji do sprawdzenia stanu pola
-                if ship_sunk:
-                    response = SHOT_KILL
-                else:
-                    response = SHOT_HIT
-            elif state is STATE.MISS:
-                response = SHOT_MISS
-                self.current_turn = self.get_opponent(
-                    connection
-                )  # jeśli gracz nie trafi - jego tura się kończy, następuje ruch przeciwnika
-            elif state is STATE.HIT or state is STATE.EMPTY:
-                response = SHOT_WRONG
-
+            await self.handle_shot(connection, role, message)
+            return
         else:
             print(f"[UWAGA!] Nieznany typ wiadomości od {role}: {message_type}")
             return
 
-        out_message = self.prep_message(MessageType.SHOT_RESULT, role, response)
-        await connection.send(out_message)
+    async def handle_shot(
+        self, connection: ServerConnection, role: str, message: dict
+    ) -> None:
+        if self.game_over:
+            error = GAME_ALREADY_OVER
+        elif not all(self.is_ready.values()) or not self.game_started:
+            error = GAME_NOT_READY
+        elif self.current_turn is not connection:
+            error = GAME_SHOT_NOT_ALLOWED
+        else:
+            error = None
+
+        if error is not None:
+            await connection.send(self.prep_message(MessageType.ERROR, role, error))
+            return
+
+        response = message.get("response")
+        if not isinstance(response, dict):
+            await connection.send(
+                self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
+            )
+            return
+
+        column = response.get("column")
+        row = response.get("row")
+        if (
+            type(column) is not int
+            or type(row) is not int
+            or not (0 <= column < LENGTH and 0 <= row < LENGTH)
+        ):
+            await connection.send(
+                self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
+            )
+            return
+
+        coordinate = (column, row)
+        if coordinate in self.shots[role]:
+            await connection.send(
+                self.prep_message(
+                    MessageType.SHOT_RESULT,
+                    role,
+                    {
+                        "column": column,
+                        "row": row,
+                        "result": SHOT_WRONG,
+                        "your_shot": True,
+                        "your_turn": True,
+                    },
+                )
+            )
+            return
+
+        target_role = "player_2" if role == "player_1" else "player_1"
+        target_fleet = self.fleets[target_role]
+        self.shots[role].add(coordinate)
+
+        ship = next(
+            (set(cells) for cells in target_fleet if coordinate in cells), None
+        )
+        if ship is None:
+            result = SHOT_MISS
+            self.current_turn = self.get_opponent(connection)
+        else:
+            self.hits[target_role].add(coordinate)
+            result = (
+                SHOT_KILL
+                if ship.issubset(self.hits[target_role])
+                else SHOT_HIT
+            )
+
+        game_over = all(
+            set(cells).issubset(self.hits[target_role]) for cells in target_fleet
+        )
+        if game_over:
+            self.game_over = True
+            self.current_turn = None
+
+        for player_role, player in (
+            ("player_1", self.player_1),
+            ("player_2", self.player_2),
+        ):
+            if player is None:
+                continue
+            await player.send(
+                self.prep_message(
+                    MessageType.SHOT_RESULT,
+                    player_role,
+                    {
+                        "column": column,
+                        "row": row,
+                        "result": result,
+                        "your_shot": player_role == role,
+                        "your_turn": player is self.current_turn,
+                    },
+                )
+            )
+
+        if game_over:
+            for player_role, player in (
+                ("player_1", self.player_1),
+                ("player_2", self.player_2),
+            ):
+                if player is None:
+                    continue
+                await player.send(
+                    self.prep_message(
+                        MessageType.GAME_OVER,
+                        player_role,
+                        {"you_won": player_role == role},
+                    )
+                )
 
     def prep_message(
         self, payload_type: MessageType, role: str, response: str | dict
