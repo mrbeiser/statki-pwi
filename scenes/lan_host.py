@@ -10,7 +10,6 @@ from surfaces.button import Button
 
 # Uruchamia serwer LAN i pokazuje jego adres pozostałym graczom.
 class LanHost(Scene):
-
     def __init__(self, manager):
         super().__init__(manager)
         self.font = pygame.font.Font(None, 40)
@@ -21,21 +20,31 @@ class LanHost(Scene):
         # Serwer działa w tle, aby jego pętla sieciowa nie blokowała zdarzeń Pygame.
         self._server_thread = threading.Thread(target=start_host, daemon=True)
         self._server_thread.start()
-        self.lobby_button = Button(
+        self.play_button = Button(
             WIDTH // 2 - WIDTH // 10,
             HEIGHT // 2 + 95,
             WIDTH // 5,
             HEIGHT // 10,
             "blue",
-            "Poczekalnia",
-            lambda: manager.change(LanLobby(manager, self.host_ip, self)),
+            "Zagraj jako host",
+            self.join_as_host,
         )
+
+    def join_as_host(self):
+        # Host zajmuje jeden z dwóch slotów, łącząc się z serwerem jak drugi gracz.
+        from scenes.game_client import GameClient
+
+        # Serwer działa na tym samym komputerze, więc host używa adresu loopback.
+        self.manager.change(GameClient(self.manager, "127.0.0.1"))
 
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             from scenes.mainmenu import MainMenu
 
             self.manager.change(MainMenu(self.manager))
+            return
+
+        self.play_button.handle_event(event)
 
     def draw(self, screen):
         screen.fill("black")
@@ -51,38 +60,5 @@ class LanHost(Scene):
         )
         screen.blit(note, note.get_rect(center=(WIDTH // 2, self.ip_box.bottom + 35)))
 
-        self.lobby_button.draw(screen)
-
-
-# Placeholder poczekalni; nie pokazuje jeszcze stanu graczy z serwera.
-class LanLobby(Scene):
-
-    def __init__(self, manager, host_ip, host_scene):
-        super().__init__(manager)
-        self.font = pygame.font.Font(None, 40)
-        self.note_font = pygame.font.Font(None, 30)
-        self.host_ip = host_ip
-        self.host_scene = host_scene
-        self.ip_box = pygame.Rect(WIDTH // 2 - 250, HEIGHT // 2 - 50, 500, 56)
-
-    def handle_event(self, event):
-        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-            self.manager.change(self.host_scene)
-
-    def draw(self, screen):
-        screen.fill("black")
-        title = self.font.render("Poczekalnia LAN", True, "white")
-        screen.blit(title, title.get_rect(center=(WIDTH // 2, self.ip_box.top - 30)))
-        pygame.draw.rect(screen, "white", self.ip_box, 2)
-
-        address = self.font.render(str(self.host_ip), True, "white")
-        screen.blit(address, address.get_rect(center=self.ip_box.center))
-
-        note = self.note_font.render(
-            "Status graczy pojawi się tutaj.", True, "white"
-        )
-        screen.blit(note, note.get_rect(center=(WIDTH // 2, self.ip_box.bottom + 40)))
-
-        back_hint = self.note_font.render("Esc - wróć", True, "white")
-        screen.blit(back_hint, back_hint.get_rect(center=(WIDTH // 2, HEIGHT - 50)))
+        self.play_button.draw(screen)
 

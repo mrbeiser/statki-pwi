@@ -1,80 +1,129 @@
-# skrypt wymaga modułu websockets - pamiętaj o instalacji komendą pip install -r requirements.txt
-#
-#
-#
-# do uruchomienia klienta wykorzystaj komendę python -m lan.client
-# plik należy uruchamiać z głównego katalogu (zostanie to naprawione po dodaniu pętli gry)
-# obecnie ip podaje sie w globalconfig.py, normalnie powinno się je podawać w samej grze
-#
-#
+# Transport WebSocket dla gry LAN.
+# Gniazdo i pętla asyncio działają w wątku sieciowym; GUI wymienia z nim dane przez
+# bezpieczne wątkowo kolejki, więc wątek sieciowy nie modyfikuje obiektów Pygame.
 
 import asyncio
 import json
+import queue
+import threading
 
 import websockets
 from websockets.asyncio.client import ClientConnection
 
 from globalconfig import CONNECTION_SUCCESS, PORT, MessageType
+from lan.fleet import Fleet
 
 
+# Koduje flotę do koperty READY oczekiwanej przez serwer.
+def ready_message(ships: Fleet) -> str:
+    return json.dumps(
+        {
+            "type": MessageType.READY,
+            "response": {"ships": ships},
+        },
+        ensure_ascii=False,
+    )
 
 
-async def take_input() -> dict[
-    str, str
-]:  # tego nie aktualizuję, bo i tak nie mamy jak sprawdzić czy trafił czy nie
-    message = input(
-        "Wpisz wiadomosc "
-    )  # więc na ten moment będzie można wpisywać byle co, a kod zwraca trafiony
-    return {"message": message}
+# Koduje strzał; współrzędne są zerowane od lewego górnego pola planszy.
+def shot_message(column: int, row: int) -> str:
+    return json.dumps(
+        {
+            "type": MessageType.SHOT,
+            "response": {"column": column, "row": row},
+        },
+        ensure_ascii=False,
+    )
 
 
-async def connect_to_host(URI) -> None:  # nawiąż połączenie z hostem
-    async with websockets.connect(URI) as connection:
-        try:
-            reply = await connection.recv()
-            if reply == CONNECTION_SUCCESS:
-                await game_loop(connection)
-            else:
-                print(reply)
-                return
-        except websockets.ConnectionClosed:
-            print("Lost connection to the server")
-            return
+# Publiczne metody są API GUI; metody zaczynające się od `_` obsługują transport.
+# Wysyłka trafia do kolejki asyncio przez `call_soon_threadsafe`, a odebrane
+# obiekty JSON wracają do sceny przez standardową, wątkowo bezpieczną kolejkę.
+class LANClient:
+    def __init__(self, ip: str) -> None:
+        self.uri = f"ws://{ip}:{PORT}"
+        self.events: queue.Queue[dict] = queue.Queue()
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._outgoing: asyncio.Queue[str] | None = None
+        self._thread = threading.Thread(target=self._run, daemon=True)
 
+    def start(self) -> None:
+        # Uruchamia wątek, który będzie obsługiwał pętlę asyncio i WebSocket.
+        self._thread.start()
 
-async def game_loop(  # obecnie polega jedynie na wysyłaniu wiadomości, w przyszłości należy dodać ustawianie statków, strzały itp.
-    connection: ClientConnection,
-) -> None:
-    # trzeba będzie przemyśleć co chcemy zrobić z ustawieniem statków - pewnie trzeba będzie je przesyłać w raz
-    # z komunikatem ready, na ten moment po prostu przesyłam pustą wiadomość
-    message = ""
-    await send_message(MessageType.READY, message, connection)
-    while True:
-        try:
-            message = (
-                await take_input()
-            )  # ta linijka siedzi tu tylko na potrzeby testów
-            await send_message(MessageType.SHOT, message, connection)
-            reply = await connection.recv()
-            print(reply)
-        except websockets.ConnectionClosed:
-            print("Lost connection to the server")
-            return
-
-
-async def send_message(
-    payload_type: MessageType,
-    message: str | dict[str, str],
-    connection: ClientConnection,
-) -> None:
-    await connection.send(
-        json.dumps(
-            {"type": payload_type, "response": message},
-            ensure_ascii=False,
+    def send_ready(self, ships: Fleet) -> bool:
+        # Zwraca False, dopóki wątek nie utworzy kolejki asyncio.
+        if self._loop is None or self._outgoing is None:
+            return False
+        self._loop.call_soon_threadsafe(
+            self._outgoing.put_nowait, ready_message(ships)
         )
-    )  # konwertuje dict na json, dzięki czemu można przesłać wiadomość (connection obsługuje tylko string lub suche bajty)
+        return True
 
-def start_client(ip: str)->None:
-    URI = f"ws://{ip}:{PORT}"
-    asyncio.run(connect_to_host(URI))
-    return
+    def send_shot(self, column: int, row: int) -> bool:
+        # GUI kolejkuje strzał zamiast korzystać bezpośrednio z gniazda.
+        if self._loop is None or self._outgoing is None:
+            return False
+        self._loop.call_soon_threadsafe(
+            self._outgoing.put_nowait, shot_message(column, row)
+        )
+        return True
+
+    def _run(self) -> None:
+        asyncio.run(self._connect())
+
+    async def _connect(self) -> None:
+        self._loop = asyncio.get_running_loop()
+        self._outgoing = asyncio.Queue()
+        try:
+            async with websockets.connect(self.uri) as connection:
+                reply = await connection.recv()
+                if reply != CONNECTION_SUCCESS:
+                    self.events.put({"type": "connection_error", "message": reply})
+                    return
+
+                self.events.put({"type": "connected"})
+                sender = asyncio.create_task(self._send_messages(connection))
+                receiver = asyncio.create_task(self._receive_messages(connection))
+                done, pending = await asyncio.wait(
+                    (sender, receiver), return_when=asyncio.FIRST_COMPLETED
+                )
+                # Po zamknięciu jednego kierunku anulujemy drugie zadanie,
+                # które nie może już korzystać z aktywnego gniazda.
+                for task in pending:
+                    task.cancel()
+                results = await asyncio.gather(
+                    *done, *pending, return_exceptions=True
+                )
+                for result in results:
+                    if isinstance(result, Exception):
+                        self.events.put(
+                            {"type": "connection_error", "message": str(result)}
+                        )
+        except (OSError, websockets.WebSocketException) as error:
+            self.events.put({"type": "connection_error", "message": str(error)})
+
+    async def _send_messages(self, connection: ClientConnection) -> None:
+        assert self._outgoing is not None
+        while True:
+            message = await self._outgoing.get()
+            await connection.send(message)
+
+    async def _receive_messages(self, connection: ClientConnection) -> None:
+        # Dekoduje odpowiedzi serwera i publikuje je dla wątku Pygame.
+        async for message in connection:
+            try:
+                response = json.loads(message)
+                if isinstance(response, dict):
+                    self.events.put(response)
+                else:
+                    self.events.put(
+                        {
+                            "type": "connection_error",
+                            "message": "Błędna odpowiedź serwera.",
+                        }
+                    )
+            except json.JSONDecodeError:
+                self.events.put(
+                    {"type": "connection_error", "message": "Błędna odpowiedź serwera."}
+                )
