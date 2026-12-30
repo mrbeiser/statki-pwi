@@ -10,6 +10,8 @@ from surfaces.button import Button
 
 
 class LanJoin(Scene):
+    """Zbiera adres hosta i uruchamia klienta LAN poza pętlą zdarzeń Pygame."""
+
     def __init__(self, manager):
         super().__init__(manager)
         self.font = pygame.font.Font(None, 40)
@@ -51,6 +53,7 @@ class LanJoin(Scene):
     def connect(self) -> None:
         address = self.user_input.strip()
         try:
+            # Nie uruchamiamy klienta, dopóki wpisany adres nie jest poprawnym IPv4.
             ipaddress.IPv4Address(address)
         except ipaddress.AddressValueError:
             self.status = "Wpisz poprawny adres IPv4, np. 192.168.1.10."
@@ -96,6 +99,8 @@ class LanJoin(Scene):
 
 
 class LanConnection(Scene):
+    """Ekran przejściowy pokazujący adres, z którym klient próbuje się połączyć."""
+
     def __init__(self, manager, address, client_thread, join_scene):
         super().__init__(manager)
         self.font = pygame.font.Font(None, 40)

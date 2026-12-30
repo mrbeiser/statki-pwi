@@ -9,6 +9,8 @@ from surfaces.button import Button
 
 
 class LanHost(Scene):
+    """Uruchamia serwer LAN i pokazuje jego adres pozostałym graczom."""
+
     def __init__(self, manager):
         super().__init__(manager)
         self.font = pygame.font.Font(None, 40)
@@ -16,6 +18,7 @@ class LanHost(Scene):
         self.host_ip = get_host_ip()
         self.ip_box = pygame.Rect(WIDTH // 2 - 250, HEIGHT // 2 - 50, 500, 56)
         self.is_game_ready = False
+        # Serwer działa w tle, aby jego pętla sieciowa nie blokowała zdarzeń Pygame.
         self._server_thread = threading.Thread(target=start_host, daemon=True)
         self._server_thread.start()
         self.lobby_button = Button(
@@ -52,6 +55,8 @@ class LanHost(Scene):
 
 
 class LanLobby(Scene):
+    """Placeholder poczekalni; nie pokazuje jeszcze stanu graczy z serwera."""
+
     def __init__(self, manager, host_ip, host_scene):
         super().__init__(manager)
         self.font = pygame.font.Font(None, 40)

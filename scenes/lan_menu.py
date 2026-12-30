@@ -8,6 +8,8 @@ from surfaces.button import Button
 
 
 class LanMenu(Scene):
+    """Ekran wyboru między uruchomieniem hosta a dołączeniem do istniejącej gry."""
+
     def __init__(self, manager):
         super().__init__(manager)
         button_width = WIDTH / 5
