@@ -1,13 +1,5 @@
-# skrypt wymaga modułu websockets - pamiętaj o instalacji komendą pip install -r requirements.txt
-#
-#
-#
-# do uruchomienia serwera wykorzystaj komendę python -m lan.server
-# plik należy uruchamiać z głównego katalogu (zostanie to naprawione po dodaniu pętli gry)
-#
-#
-#
 import asyncio
+from functools import partial
 import json
 import socket
 
@@ -129,13 +121,16 @@ class GameLAN:
 
 def get_host_ip() -> (
     str
-):  # moze nie dzialac na niektorych distro, do naprawienia w przyszlosci
-    hostname = socket.gethostname()
-    ip = socket.gethostbyname(hostname)
+):  
+
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect(("8.8.8.8", 80))
+    ip = (s.getsockname()[0])
+    s.close()
     return ip
 
 
-async def handler(connection: ServerConnection) -> None:
+async def handler(game: GameLAN, connection: ServerConnection) -> None:
     role: str | None = None
     try:
         if game.player_1 is None:  # jesli slot nie jest zajety -> zajmij
@@ -173,14 +168,15 @@ async def handler(connection: ServerConnection) -> None:
         game.free_player_slot(connection)
 
 
-async def start_server() -> None:
-
-    async with websockets.serve(handler, LOCAL_IP, PORT, close_timeout=1):
-        print("Server running")
+async def start_server(game: GameLAN) -> None:
+    async with websockets.serve(
+        partial(handler, game), LOCAL_IP, PORT, close_timeout=1
+):  # partial zwraca funkcję z przypiętym `game`, która przy połączeniu wywoła handler(game, connection)        print("Server running")
         print("Your ip is ", get_host_ip(), f"at port {PORT}")
 
         await asyncio.Future()  # runs forever
 
 
-game = GameLAN()
-asyncio.run(start_server())
+def start_host() -> None:
+    game = GameLAN()
+    asyncio.run(start_server(game))
