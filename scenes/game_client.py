@@ -1,4 +1,4 @@
-"""Interfejs meczu LAN: ustawienie floty, start z serwera, a następnie tury strzałów."""
+# Interfejs meczu LAN: ustawienie floty, start z serwera, a następnie tury strzałów.
 
 from queue import Empty
 
@@ -29,9 +29,8 @@ KOLOR_TEKSTU = (83, 30, 59)
 KOLOR_TLA = (255, 192, 203)
 
 
+# Scena Pygame; serwer pozostaje źródłem prawdy o gotowości i turze.
 class GameClient(Scene):
-    """Scena Pygame; serwer pozostaje źródłem prawdy o gotowości i turze."""
-
     def __init__(self, manager, ip: str):
         super().__init__(manager)
         player_x, opponent_x, board_y = boards_positions()
@@ -198,8 +197,8 @@ class GameClient(Scene):
             self.ready_pending = True
             self.status = "Wysłano flotę; oczekiwanie na odpowiedź serwera."
 
+    # Dzieli pola na statki, łącząc wyłącznie sąsiadów stykających się bokiem.
     def get_fleet_coordinates(self) -> Fleet:
-        """Dzieli pola na statki, łącząc wyłącznie sąsiadów stykających się bokiem."""
         remaining = {
             (column, row)
             for column in range(LENGTH)
@@ -241,8 +240,8 @@ class GameClient(Scene):
             self.shot_pending = True
             self.status = "Wysłano strzał."
 
+    # Opróżnia kolejkę sieciową na wątku Pygame i aktualizuje stan sceny.
     def update_status(self) -> None:
-        """Opróżnia kolejkę sieciową na wątku Pygame i aktualizuje stan sceny."""
         while True:
             try:
                 message = self.client.events.get_nowait()

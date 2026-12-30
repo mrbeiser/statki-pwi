@@ -10,7 +10,6 @@ from surfaces.button import Button
 
 # Zbiera adres hosta i uruchamia klienta LAN poza pętlą zdarzeń Pygame.
 class LanJoin(Scene):
-
     def __init__(self, manager):
         super().__init__(manager)
         self.font = pygame.font.Font(None, 40)

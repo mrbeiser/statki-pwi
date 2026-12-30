@@ -10,7 +10,6 @@ from surfaces.button import Button
 
 # Uruchamia serwer LAN i pokazuje jego adres pozostałym graczom.
 class LanHost(Scene):
-
     def __init__(self, manager):
         super().__init__(manager)
         self.font = pygame.font.Font(None, 40)
@@ -32,7 +31,7 @@ class LanHost(Scene):
         )
 
     def join_as_host(self):
-        """Host łączy się z własnym serwerem jako jeden z dwóch zwykłych graczy."""
+        # Host zajmuje jeden z dwóch slotów, łącząc się z serwerem jak drugi gracz.
         from scenes.game_client import GameClient
 
         # Serwer działa na tym samym komputerze, więc host używa adresu loopback.
