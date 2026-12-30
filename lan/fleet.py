@@ -18,12 +18,10 @@ from globalconfig import (
 Fleet = tuple[tuple[tuple[int, int], ...], ...]
 
 
+# Sprawdza flotę z READY; zwraca niemodyfikowalne współrzędne albo tekst błędu.
+# JSON dostarcza listę statków, każdy jako lista pól [kolumna, wiersz].
+# Akceptowana flota musi odpowiadać FLEET i nie może zawierać stykających się statków.
 def validate_fleet(ships: object) -> Fleet | str:
-    """Sprawdza flotę z READY; zwraca niemodyfikowalne współrzędne albo tekst błędu.
-
-    Wejście ma format listy z JSON: lista statków, każdy jako lista pól [kolumna, wiersz].
-    Akceptujemy wyłącznie flotę zgodną z FLEET, z prostymi, ciągłymi statkami bez stykania.
-    """
     if not isinstance(ships, list):
         return READY_BAD_FLEET
 

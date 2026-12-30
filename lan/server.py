@@ -1,8 +1,6 @@
-"""Serwer autorytatywny dla pojedynczego meczu LAN.
-
-Serwer przypisuje role dwóm połączeniom, przyjmuje i waliduje READY,
-a po gotowości obu graczy rozpoczyna mecz i rozstrzyga wszystkie strzały.
-"""
+# Serwer autorytatywny dla pojedynczego meczu LAN.
+# Przypisuje role dwóm połączeniom, waliduje READY, a po gotowości obu graczy
+# rozpoczyna mecz i rozstrzyga wszystkie strzały.
 
 import asyncio
 from functools import partial
@@ -34,7 +32,7 @@ from lan.fleet import Fleet, validate_fleet
 
 
 class GameLAN:
-    """Autorytatywny stan meczu: zapisuje zaakceptowane floty i rozstrzyga strzały."""
+    # Przechowuje zaakceptowane floty i rozstrzyga strzały dla jednego meczu.
 
     def __init__(self) -> None:
         self.player_1: ServerConnection | None = None
@@ -71,10 +69,10 @@ class GameLAN:
         else:
             return self.player_1
 
+    # Parsuje kopertę klienta; błędna wiadomość nie przechodzi do logiki gry.
     async def handle_message(
         self, connection: ServerConnection, role: str, inc_message: str | bytes
     ) -> None:
-        """Parsuje kopertę klienta; błędna wiadomość nie przechodzi do logiki gry."""
         try:
             message = json.loads(inc_message)
             message_type = message["type"]
@@ -149,10 +147,10 @@ class GameLAN:
             print(f"[UWAGA!] Nieznany typ wiadomości od {role}: {message_type}")
             return
 
+    # Weryfikuje strzał, aktualizuje stan i rozsyła wynik obu graczom.
     async def handle_shot(
         self, connection: ServerConnection, role: str, message: dict
     ) -> None:
-        """Weryfikuje strzał, aktualizuje stan i rozsyła wynik obu graczom."""
         if self.game_over:
             error = GAME_ALREADY_OVER
         elif not all(self.is_ready.values()) or not self.game_started:
@@ -266,10 +264,10 @@ class GameLAN:
                     )
                 )
 
+    # Buduje wspólną kopertę odpowiedzi: typ, rola odbiorcy i dane.
     def prep_message(
         self, payload_type: MessageType, role: str, response: str | dict
     ) -> str:
-        """Buduje wspólną kopertę odpowiedzi serwera: typ, rola odbiorcy i dane."""
         return json.dumps(
             {"type": payload_type, "role": role, "response": response},
             ensure_ascii=False,
@@ -279,7 +277,7 @@ class GameLAN:
 def get_host_ip() -> (
     str
 ):  
-    """Odczytuje lokalny adres IP wybrany przez system dla połączenia UDP."""
+    # Odczytuje lokalny adres IP wybrany przez system dla połączenia UDP.
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.connect(("8.8.8.8", 80))
     ip = (s.getsockname()[0])
@@ -288,7 +286,7 @@ def get_host_ip() -> (
 
 
 async def handler(game: GameLAN, connection: ServerConnection) -> None:
-    """Przydziela jedno z dwóch miejsc i przekazuje wiadomości do stanu meczu."""
+    # Przydziela jedno z dwóch miejsc i przekazuje wiadomości do stanu meczu.
     role: str | None = None
     try:
         # Rolę wybiera serwer; klient nie może sam wskazać, którym graczem jest.
@@ -324,7 +322,7 @@ async def handler(game: GameLAN, connection: ServerConnection) -> None:
 
 
 async def start_server(game: GameLAN) -> None:
-    """Nasłuchuje połączeń i utrzymuje serwer aktywny przez cały mecz."""
+    # Nasłuchuje połączeń i utrzymuje serwer aktywny przez cały mecz.
     async with websockets.serve(
         partial(handler, game), LOCAL_IP, PORT, close_timeout=1
     ):  # partial wiąże stan meczu z handlerem każdego połączenia.
