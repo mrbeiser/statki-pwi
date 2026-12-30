@@ -9,8 +9,8 @@ from scenes.scene import Scene
 from surfaces.button import Button
 
 
+# Zbiera adres hosta i uruchamia klienta LAN poza pętlą zdarzeń Pygame.
 class LanJoin(Scene):
-    """Zbiera adres hosta i uruchamia klienta LAN poza pętlą zdarzeń Pygame."""
 
     def __init__(self, manager):
         super().__init__(manager)
@@ -98,8 +98,8 @@ class LanJoin(Scene):
             )
 
 
+# Ekran przejściowy pokazujący adres, z którym klient próbuje się połączyć.
 class LanConnection(Scene):
-    """Ekran przejściowy pokazujący adres, z którym klient próbuje się połączyć."""
 
     def __init__(self, manager, address, client_thread, join_scene):
         super().__init__(manager)

@@ -7,8 +7,8 @@ from scenes.scene import Scene
 from surfaces.button import Button
 
 
+# Ekran wyboru między uruchomieniem hosta a dołączeniem do istniejącej gry.
 class LanMenu(Scene):
-    """Ekran wyboru między uruchomieniem hosta a dołączeniem do istniejącej gry."""
 
     def __init__(self, manager):
         super().__init__(manager)

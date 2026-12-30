@@ -8,8 +8,8 @@ from scenes.scene import Scene
 from surfaces.button import Button
 
 
+# Uruchamia serwer LAN i pokazuje jego adres pozostałym graczom.
 class LanHost(Scene):
-    """Uruchamia serwer LAN i pokazuje jego adres pozostałym graczom."""
 
     def __init__(self, manager):
         super().__init__(manager)
@@ -54,8 +54,8 @@ class LanHost(Scene):
         self.lobby_button.draw(screen)
 
 
+# Placeholder poczekalni; nie pokazuje jeszcze stanu graczy z serwera.
 class LanLobby(Scene):
-    """Placeholder poczekalni; nie pokazuje jeszcze stanu graczy z serwera."""
 
     def __init__(self, manager, host_ip, host_scene):
         super().__init__(manager)
