@@ -19,7 +19,11 @@ Fleet = tuple[tuple[tuple[int, int], ...], ...]
 
 
 def validate_fleet(ships: object) -> Fleet | str:
-    # Zwracamy krotki, aby zaakceptowany stan nie mógł zostać przypadkowo zmieniony.
+    """Sprawdza flotę z READY; zwraca niemodyfikowalne współrzędne albo tekst błędu.
+
+    Wejście ma format listy z JSON: lista statków, każdy jako lista pól [kolumna, wiersz].
+    Akceptujemy wyłącznie flotę zgodną z FLEET, z prostymi, ciągłymi statkami bez stykania.
+    """
     if not isinstance(ships, list):
         return READY_BAD_FLEET
 
@@ -35,6 +39,7 @@ def validate_fleet(ships: object) -> Fleet | str:
             if (
                 not isinstance(coordinate, list)
                 or len(coordinate) != 2
+                # bool jest podtypem int w Pythonie, ale nie jest współrzędną planszy.
                 or any(type(value) is not int for value in coordinate)
             ):
                 return READY_BAD_COORDINATE
@@ -63,6 +68,7 @@ def validate_fleet(ships: object) -> Fleet | str:
     if Counter(map(len, parsed_ships)) != Counter(FLEET):
         return READY_WRONG_FLEET
 
+    # Różnica najwyżej 1 na obu osiach wykrywa stykanie bokiem i po przekątnej.
     for index, ship in enumerate(parsed_ships):
         for other_ship in parsed_ships[index + 1 :]:
             if any(
@@ -73,4 +79,5 @@ def validate_fleet(ships: object) -> Fleet | str:
             ):
                 return READY_SHIPS_TOUCH
 
+    # JSON wymaga list na wejściu; zaakceptowany stan zamrażamy jako krotki.
     return tuple(tuple(ship) for ship in parsed_ships)

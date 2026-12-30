@@ -1,3 +1,9 @@
+"""Serwer autorytatywny dla pojedynczego meczu LAN.
+
+Serwer przypisuje role dwóm połączeniom, przyjmuje i waliduje READY,
+a po gotowości obu graczy rozpoczyna mecz i rozstrzyga wszystkie strzały.
+"""
+
 import asyncio
 from functools import partial
 import json
@@ -28,10 +34,13 @@ from lan.fleet import Fleet, validate_fleet
 
 
 class GameLAN:
+    """Autorytatywny stan meczu: zapisuje zaakceptowane floty i rozstrzyga strzały."""
+
     def __init__(self) -> None:
         self.player_1: ServerConnection | None = None
         self.player_2: ServerConnection | None = None
         self.current_turn: ServerConnection | None = None  # kto aktualnie strzela
+        # Mapy używają ról przydzielonych przez serwer, by oddzielić stan obu graczy.
         self.is_ready: dict[str, bool] = {
             "player_1": False,
             "player_2": False,
@@ -65,24 +74,25 @@ class GameLAN:
     async def handle_message(
         self, connection: ServerConnection, role: str, inc_message: str | bytes
     ) -> None:
+        """Parsuje kopertę klienta; błędna wiadomość nie przechodzi do logiki gry."""
         try:
             message = json.loads(inc_message)
             message_type = message["type"]
         except (
             json.JSONDecodeError
-        ):  # wywoła się jak Jason się obrazi i nie będzie chciał rozpakować wiadomości
+        ):  # Treść nie jest poprawnym JSON-em.
             print(f"Nie udało się sparsować wiadomości od gracza {role}")
             out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
             await connection.send(out_message)
             return
-        except KeyError:  # wywoła się gdy np. inc_message nie zawiera pola "type"
+        except KeyError:  # Koperta nie zawiera wymaganego pola `type`.
             print(
                 f"Nie udało się odczytać typu wiadomości od gracza {role} - błędny format"
             )
             out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
             await connection.send(out_message)
             return
-        except TypeError:  # wywoła się gdy inc_messsage nie jest Jason i nie da się go zamienić na słownik
+        except TypeError:  # JSON ma nieoczekiwany typ, np. tablicę zamiast obiektu.
             print(f"Nieprawidłowy format wiadomości od {role}")
             out_message = self.prep_message(MessageType.ERROR, role, BAD_MESSAGE)
             await connection.send(out_message)
@@ -96,10 +106,11 @@ class GameLAN:
             elif self.game_started:
                 reason = READY_GAME_STARTED
             else:
-                # Zastępujemy flotę dopiero po walidacji, więc błąd nie zmienia stanu.
+                # READY może podmienić flotę przed startem; przypisujemy ją dopiero po walidacji.
                 self.fleets[role] = validated_fleet
                 self.is_ready[role] = True
                 reason = None
+            # Najpierw potwierdzamy READY; klient dostaje wynik przed ewentualnym startem gry.
             await connection.send(
                 self.prep_message(
                     MessageType.READY_RESULT,
@@ -114,6 +125,7 @@ class GameLAN:
                 and self.player_1 is not None
                 and self.player_2 is not None
             ):
+                # Losujemy turę tylko raz, gdy oba poprawne READY i oba połączenia są obecne.
                 self.current_turn = random.choice((self.player_1, self.player_2))
                 self.game_started = True
                 for player_role, player in (
@@ -140,6 +152,7 @@ class GameLAN:
     async def handle_shot(
         self, connection: ServerConnection, role: str, message: dict
     ) -> None:
+        """Weryfikuje strzał, aktualizuje stan i rozsyła wynik obu graczom."""
         if self.game_over:
             error = GAME_ALREADY_OVER
         elif not all(self.is_ready.values()) or not self.game_started:
@@ -174,6 +187,7 @@ class GameLAN:
 
         coordinate = (column, row)
         if coordinate in self.shots[role]:
+            # Powtórzenie nie zmienia planszy ani tury.
             await connection.send(
                 self.prep_message(
                     MessageType.SHOT_RESULT,
@@ -193,6 +207,7 @@ class GameLAN:
         target_fleet = self.fleets[target_role]
         self.shots[role].add(coordinate)
 
+        # Trafienie zachowuje turę; dopiero pudło przekazuje ją przeciwnikowi.
         ship = next(
             (set(cells) for cells in target_fleet if coordinate in cells), None
         )
@@ -214,6 +229,7 @@ class GameLAN:
             self.game_over = True
             self.current_turn = None
 
+        # Ten sam wynik opisuje obie strony, ale `your_shot` i `your_turn` zależą od odbiorcy.
         for player_role, player in (
             ("player_1", self.player_1),
             ("player_2", self.player_2),
@@ -235,6 +251,7 @@ class GameLAN:
             )
 
         if game_over:
+            # Dopiero po trafieniu wszystkich pól floty serwer kończy mecz.
             for player_role, player in (
                 ("player_1", self.player_1),
                 ("player_2", self.player_2),
@@ -252,6 +269,7 @@ class GameLAN:
     def prep_message(
         self, payload_type: MessageType, role: str, response: str | dict
     ) -> str:
+        """Buduje wspólną kopertę odpowiedzi serwera: typ, rola odbiorcy i dane."""
         return json.dumps(
             {"type": payload_type, "role": role, "response": response},
             ensure_ascii=False,
@@ -261,7 +279,7 @@ class GameLAN:
 def get_host_ip() -> (
     str
 ):  
-
+    """Odczytuje lokalny adres IP wybrany przez system dla połączenia UDP."""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.connect(("8.8.8.8", 80))
     ip = (s.getsockname()[0])
@@ -270,8 +288,10 @@ def get_host_ip() -> (
 
 
 async def handler(game: GameLAN, connection: ServerConnection) -> None:
+    """Przydziela jedno z dwóch miejsc i przekazuje wiadomości do stanu meczu."""
     role: str | None = None
     try:
+        # Rolę wybiera serwer; klient nie może sam wskazać, którym graczem jest.
         if game.player_1 is None:  # jesli slot nie jest zajety -> zajmij
             game.player_1 = connection
             role = "player_1"
@@ -290,7 +310,7 @@ async def handler(game: GameLAN, connection: ServerConnection) -> None:
         async for message in connection:
             await game.handle_message(
                 connection, role, message
-            )  # wyświetl wiadomość, wyślij odpowiedź (sukces)
+            )
     except websockets.ConnectionClosedOK:
         print(f"Gracz {role} rozłączył się poprawnie.")
     except websockets.ConnectionClosedError:
@@ -304,9 +324,10 @@ async def handler(game: GameLAN, connection: ServerConnection) -> None:
 
 
 async def start_server(game: GameLAN) -> None:
+    """Nasłuchuje połączeń i utrzymuje serwer aktywny przez cały mecz."""
     async with websockets.serve(
         partial(handler, game), LOCAL_IP, PORT, close_timeout=1
-):  # partial zwraca funkcję z przypiętym `game`, która przy połączeniu wywoła handler(game, connection)        print("Server running")
+    ):  # partial wiąże stan meczu z handlerem każdego połączenia.
         print("Your ip is ", get_host_ip(), f"at port {PORT}")
 
         await asyncio.Future()  # runs forever
