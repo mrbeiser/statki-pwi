@@ -20,12 +20,22 @@ def ready_message(ships: Fleet) -> str:
     )
 
 
+def shot_message(column: int, row: int) -> str:
+    return json.dumps(
+        {
+            "type": MessageType.SHOT,
+            "response": {"column": column, "row": row},
+        },
+        ensure_ascii=False,
+    )
+
+
 class LANClient:
     def __init__(self, ip: str) -> None:
         self.uri = f"ws://{ip}:{PORT}"
         self.events: queue.Queue[dict] = queue.Queue()
         self._loop: asyncio.AbstractEventLoop | None = None
-        self._outgoing: asyncio.Queue[Fleet] | None = None
+        self._outgoing: asyncio.Queue[str] | None = None
         self._thread = threading.Thread(target=self._run, daemon=True)
 
     def start(self) -> None:
@@ -34,7 +44,17 @@ class LANClient:
     def send_ready(self, ships: Fleet) -> bool:
         if self._loop is None or self._outgoing is None:
             return False
-        self._loop.call_soon_threadsafe(self._outgoing.put_nowait, ships)
+        self._loop.call_soon_threadsafe(
+            self._outgoing.put_nowait, ready_message(ships)
+        )
+        return True
+
+    def send_shot(self, column: int, row: int) -> bool:
+        if self._loop is None or self._outgoing is None:
+            return False
+        self._loop.call_soon_threadsafe(
+            self._outgoing.put_nowait, shot_message(column, row)
+        )
         return True
 
     def _run(self) -> None:
@@ -72,8 +92,8 @@ class LANClient:
     async def _send_messages(self, connection: ClientConnection) -> None:
         assert self._outgoing is not None
         while True:
-            ships = await self._outgoing.get()
-            await connection.send(ready_message(ships))
+            message = await self._outgoing.get()
+            await connection.send(message)
 
     async def _receive_messages(self, connection: ClientConnection) -> None:
         async for message in connection:
