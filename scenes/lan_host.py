@@ -1,42 +1,40 @@
 import threading
+
 import pygame
-from scenes.scene import Scene
+
+from globalconfig import HEIGHT, WIDTH
 from lan.server import start_host, get_host_ip
-from globalconfig import (
-        WIDTH, HEIGHT,
-)
-class LanHost(Scene): # zmien tak zeby byl serwer
+from scenes.scene import Scene
+
+
+class LanHost(Scene):
     def __init__(self, manager):
         super().__init__(manager)
         self.font = pygame.font.Font(None, 40)
-        self.font_opis = pygame.font.Font(None, 26)
-        self.font_zegar = pygame.font.Font(None, 27)
-        self.font_tytul = pygame.font.Font(None, 36)
-        self.text_color = (255, 255, 255)
+        self.note_font = pygame.font.Font(None, 30)
         self.host_ip = get_host_ip()
+        self.ip_box = pygame.Rect(WIDTH // 2 - 250, HEIGHT // 2 - 50, 500, 56)
         self.is_game_ready = False
         self._server_thread = threading.Thread(target=start_host, daemon=True)
         self._server_thread.start()
-        
 
-        
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
-            from scenes.mainmenu import (
-                MainMenu,
-            )  # lokalnie - unika importu kołowego
+            from scenes.mainmenu import MainMenu
+
             self.manager.change(MainMenu(self.manager))
-            
-            return
 
     def draw(self, screen):
         screen.fill("black")
-        self.text(screen,self.font, f"Your host ip is {self.host_ip}", WIDTH//4, HEIGHT//4, True, False)
-    def text(self, screen, font, text, x, y, is_centered=False, right_aligned=False):
-        text_rect = font.render(text, True, self.text_color)
-        if is_centered:
-            x -= text_rect.get_width() // 2
-        if right_aligned:
-            x -= text_rect.get_width()
-        screen.blit(text_rect, (x, y))
+        label = self.font.render("Adres IP hosta:", True, "white")
+        screen.blit(label, label.get_rect(center=(WIDTH // 2, self.ip_box.top - 30)))
+        pygame.draw.rect(screen, "white", self.ip_box, 2)
+
+        address = self.font.render(str(self.host_ip), True, "white")
+        screen.blit(address, address.get_rect(center=self.ip_box.center))
+
+        note = self.note_font.render(
+            "Podaj ten adres graczom dołączającym do gry.", True, "white"
+        )
+        screen.blit(note, note.get_rect(center=(WIDTH // 2, self.ip_box.bottom + 40)))
 
