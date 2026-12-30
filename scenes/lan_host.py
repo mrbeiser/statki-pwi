@@ -41,6 +41,9 @@ class LanHost(Scene):
             from scenes.mainmenu import MainMenu
 
             self.manager.change(MainMenu(self.manager))
+            return
+
+        self.play_button.handle_event(event)
 
     def draw(self, screen):
         screen.fill("black")
