@@ -1,3 +1,5 @@
+"""Interfejs meczu LAN: ustawienie floty, start z serwera, a następnie tury strzałów."""
+
 from queue import Empty
 
 import pygame
@@ -28,6 +30,8 @@ KOLOR_TLA = (255, 192, 203)
 
 
 class GameClient(Scene):
+    """Scena Pygame; serwer pozostaje źródłem prawdy o gotowości i turze."""
+
     def __init__(self, manager, ip: str):
         super().__init__(manager)
         player_x, opponent_x, board_y = boards_positions()
@@ -169,6 +173,7 @@ class GameClient(Scene):
             )
 
     def send_ready_fleet(self) -> None:
+        # draw() wywołuje tę metodę co klatkę; ponowne READY wymaga zmiany floty.
         if self.phase != "placing":
             return
         if self.board.fleet or self.placement.find_unconfirmed() is not None:
@@ -177,6 +182,7 @@ class GameClient(Scene):
             return
 
         ships = self.get_fleet_coordinates()
+        # Sygnatura krotek pozwala rozpoznać, czy flota różni się od poprzedniego READY.
         signature = tuple(
             tuple((column, row) for column, row in ship) for ship in ships
         )
@@ -193,6 +199,7 @@ class GameClient(Scene):
             self.status = "Wysłano flotę; oczekiwanie na odpowiedź serwera."
 
     def get_fleet_coordinates(self) -> Fleet:
+        """Dzieli pola na statki, łącząc wyłącznie sąsiadów stykających się bokiem."""
         remaining = {
             (column, row)
             for column in range(LENGTH)
@@ -235,6 +242,7 @@ class GameClient(Scene):
             self.status = "Wysłano strzał."
 
     def update_status(self) -> None:
+        """Opróżnia kolejkę sieciową na wątku Pygame i aktualizuje stan sceny."""
         while True:
             try:
                 message = self.client.events.get_nowait()
@@ -312,6 +320,7 @@ class GameClient(Scene):
             return
 
         if result in (SHOT_HIT, SHOT_KILL, SHOT_MISS):
+            # `your_shot` wskazuje planszę; `your_turn` z serwera rozstrzyga następną turę.
             board = self.opponent_board if your_shot else self.board
             state = STATE.MISS if result == SHOT_MISS else STATE.HIT
             board.set_state(column, row, state)

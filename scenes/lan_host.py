@@ -32,8 +32,10 @@ class LanHost(Scene):
         )
 
     def join_as_host(self):
+        """Host łączy się z własnym serwerem jako jeden z dwóch zwykłych graczy."""
         from scenes.game_client import GameClient
 
+        # Serwer działa na tym samym komputerze, więc host używa adresu loopback.
         self.manager.change(GameClient(self.manager, "127.0.0.1"))
 
     def handle_event(self, event):
