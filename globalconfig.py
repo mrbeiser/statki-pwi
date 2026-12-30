@@ -9,6 +9,7 @@ LENGTH = 10
 CELL_SIZE = 36  # rozmiar jednego pola planszy w pikselach
 
 # ZESTAW STATKOW
+# Każdy element to długość statku; powtórzenia określają liczbę statków danego rozmiaru.
 FLEET=[4,3,3,2,2,2,1,1,1,1]
 # STAN POLA
 class STATE(Enum):
@@ -31,11 +32,27 @@ CONNECTION_FAIL = "Połączenie nieudane"
 GAME_FULL = "Gra jest pełna!"
 GAME_NOT_READY = "Statki nie zostały ustawione!"
 GAME_SHOT_NOT_ALLOWED = "Trwa tura przeciwnika!"
+GAME_ALREADY_OVER = "Gra została zakończona."
 BAD_MESSAGE = "Serwer odrzucił wiadomość"
+# Te teksty trafiają do `response.reason` w odrzuconym READY.
+READY_BAD_FLEET = "Flota musi być listą statków."
+READY_BAD_SHIP = "Każdy statek musi zawierać współrzędne."
+READY_BAD_COORDINATE = "Współrzędne muszą mieć postać [kolumna, wiersz]."
+READY_OUT_OF_BOUNDS = "Współrzędne statku są poza planszą."
+READY_DUPLICATE_CELL = "Pola statków nie mogą się powtarzać."
+READY_NOT_STRAIGHT = "Statek musi być prosty i poziomy albo pionowy."
+READY_NOT_CONTIGUOUS = "Pola statku muszą tworzyć ciągłą linię."
+READY_WRONG_FLEET = "Liczba i długość statków muszą odpowiadać wymaganej flocie."
+READY_SHIPS_TOUCH = "Statki nie mogą stykać się bokiem ani po przekątnej."
+READY_GAME_STARTED = "Gra już się rozpoczęła."
 
 
+# W kopercie JSON `type` wybiera operację, a `response` niesie jej dane.
+# W odpowiedziach serwer dodaje `role`; przy odrzuceniu READY podaje `reason`.
 class MessageType(str, Enum):  # typy wiadomości w komunikacji serwer-klient
     READY = "ready"
+    READY_RESULT = "ready_result"
+    GAME_STARTED = "game_started"
     SHOT = "shot"
     SHOT_RESULT = "shot_result"
     GAME_OVER = "game_over"
